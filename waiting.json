@@ -1,16 +1,16 @@
 {
  "schema": "science-factory/member-status/v1",
  "kind": "waiting",
- "made_at": "2026-11-30T01:23:47Z",
+ "made_at": "2026-11-30T01:26:48Z",
  "repository": "open-science-pillars/first-study-warming",
- "from_commit": "a2fdee1e9e2ba0b4653b8ee1c944b6549732045a",
+ "from_commit": "d491a5f06cd36d60306cd241edfa06df1682a1c4",
  "factory": {
   "version": "0.38.0+local.1",
   "definition_sha256": "1bc0732a9c63808474a8878504d66f4581e234838fd8a0c2ffd1c30e76b8a8cf"
  },
  "body": {
   "schema": "science-factory/waiting/v1",
-  "asked_at": "2026-11-30T01:23:47Z",
+  "asked_at": "2026-11-30T01:26:48Z",
   "standings": {
    "asked_now": true,
    "words": "asked of GitHub now, with the token in the environment"
