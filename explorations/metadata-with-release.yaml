@@ -1,0 +1,10 @@
+# Metadata only for monthly.csv: what exists, never a value. Written by agent:coordinating.
+what: "monthly global mean surface temperature anomalies, two sources, one row per source and month"
+subject: {record: global-surface-temperature, series: monthly-mean-anomaly}
+source: "https://raw.githubusercontent.com/datasets/global-temp/main/data/monthly.csv ; file monthly.csv, sha256 9e48febb3d24df096b59dd00a508aae876080b4e77b0b03861ef21b202a1acf2 ; columns Source, Year (YYYY-MM), Mean (anomaly in degrees C)"
+note: "The two sources use different baselines. One item per source; count is the number of monthly rows."
+items:
+  - {id: GCAG, name: "NOAA global record", start: 1850-01-01, end: 2026-07-31, count: 2119, note: "monthly, 1850-01 to 2026-07"}
+  - {id: GISTEMP, name: "NASA GISTEMP", start: 1880-01-01, end: 2025-12-31, count: 1752, note: "monthly, 1880-01 to 2025-12"}
+releases:
+  - {name: next-monthly-update, note: "the months after 2026-07 (NOAA) and after 2025-12 (NASA), published by the source after this file's last month; no date or size is announced, so none is stated here. Added by agent:analysis as a derived copy of the metadata, from the stated end dates, no values."}

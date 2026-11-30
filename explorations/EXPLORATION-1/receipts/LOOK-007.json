@@ -1,0 +1,153 @@
+{
+ "way": "exploring",
+ "id": "LOOK-007",
+ "why": "redo of LOOK-006, which was wrong by half a year: annual means at the year plus one half, with the uncertainty of both lines, own monthly autocorrelation, the rule against the midpoint and the months needed",
+ "argv": [
+  "uv",
+  "run",
+  "looks/predict2.py",
+  "/home/claude/runs/warming/data/monthly.csv"
+ ],
+ "launcher": "uv run",
+ "script": {
+  "word": "looks/predict2.py",
+  "sha256": "f2e6c3186810bb84c0e32da7715a8739c7bbb2554116ca12f9a0ebbe97df8328"
+ },
+ "inputs": [
+  {
+   "word": "/home/claude/runs/warming/data/monthly.csv",
+   "sha256": "9e48febb3d24df096b59dd00a508aae876080b4e77b0b03861ef21b202a1acf2",
+   "bytes": 81105
+  },
+  {
+   "word": "/home/claude/runs/warming/explorations/EXPLORATION-1/looks/common.py",
+   "sha256": "e06a11222aca1ad1aede071f5918a5e074137308d8d6425917bf8bc015548c1e",
+   "bytes": 1338
+  }
+ ],
+ "exit_code": 0,
+ "output": {
+  "file": "receipts/LOOK-007.out.txt",
+  "sha256": "c8d936248706cb190c64b18a45a729fc11f66e2bda17d440ff2f723fd47a2f25"
+ },
+ "standard_error": {
+  "file": "receipts/LOOK-007.err.txt",
+  "sha256": "33717f1380cce0018d592e7df3ce3421d41d012a0de243ae4bc9881fdd7081a8"
+ },
+ "figures": [
+  {
+   "file": "figures/two-lines-v2.png",
+   "sha256": "ab2ffc1cb33f6d3d4751f252878a66c009a56944cbcb9b155a38c22f8f0e530b",
+   "bytes": 158012
+  }
+ ],
+ "comparisons_declared": 60,
+ "wrote": {
+  "figures/two-lines-v2.png": "ab2ffc1cb33f6d3d4751f252878a66c009a56944cbcb9b155a38c22f8f0e530b"
+ },
+ "ran_in": {
+  "folder": "a scratch folder that held the files below and nothing else",
+  "confined": "kernel",
+  "placed": [
+   {
+    "word": "looks/predict2.py",
+    "from": "looks/predict2.py",
+    "at": "looks/predict2.py",
+    "sha256": "f2e6c3186810bb84c0e32da7715a8739c7bbb2554116ca12f9a0ebbe97df8328",
+    "bytes": 4758,
+    "role": "script"
+   },
+   {
+    "word": "/home/claude/runs/warming/data/monthly.csv",
+    "from": "../../data/monthly.csv",
+    "at": "outside/01-monthly.csv",
+    "sha256": "9e48febb3d24df096b59dd00a508aae876080b4e77b0b03861ef21b202a1acf2",
+    "bytes": 81105,
+    "role": "named"
+   },
+   {
+    "word": "/home/claude/runs/warming/explorations/EXPLORATION-1/looks/common.py",
+    "from": "looks/common.py",
+    "at": "looks/common.py",
+    "sha256": "e06a11222aca1ad1aede071f5918a5e074137308d8d6425917bf8bc015548c1e",
+    "bytes": 1338,
+    "role": "also-reads"
+   }
+  ],
+  "argv_as_run": [
+   "uv",
+   "run",
+   "looks/predict2.py",
+   "outside/01-monthly.csv"
+  ],
+  "not_kept": [],
+  "processes_ended": 0,
+  "fence": {
+   "applied": true,
+   "tried_and_kept_out": [
+    "read /tmp/sf-look-zgkb_vmm/kept-out.txt",
+    "read /home/claude/runs/warming/explorations/EXPLORATION-1",
+    "read /home/claude/runs/warming/explorations/EXPLORATION-1/exploration-log.jsonl",
+    "read /home/claude/runs/sf/tools/explore.py",
+    "write /tmp/sf-look-zgkb_vmm",
+    "write /root/.cache/uv/environments-v2/explore-f8a0e6d94932c320",
+    "write /home/claude/runs/sf/tools",
+    "write /home/claude/runs/warming/explorations/EXPLORATION-1"
+   ],
+   "why_not": null,
+   "could_read": [
+    "/usr",
+    "/bin",
+    "/sbin",
+    "/lib",
+    "/lib64",
+    "/etc",
+    "/nix",
+    "/sys/devices/system/cpu",
+    "/proc/cpuinfo",
+    "/proc/meminfo",
+    "/proc/stat",
+    "/proc/filesystems",
+    "/proc/sys/kernel",
+    "/proc/sys/vm",
+    "/dev/null",
+    "/dev/zero",
+    "/dev/random",
+    "/dev/urandom",
+    "/dev/tty",
+    "/tmp/sf-look-zgkb_vmm/private/env",
+    "/usr/local",
+    "/tmp/sf-look-zgkb_vmm/private",
+    "/home/claude/runs/sf/tools/fence.py"
+   ],
+   "could_write": [
+    "/tmp/sf-look-zgkb_vmm/work",
+    "/tmp/sf-look-zgkb_vmm/tmp",
+    "/tmp/sf-look-zgkb_vmm/cache",
+    "/tmp/sf-look-zgkb_vmm/home",
+    "/dev/null",
+    "/dev/zero",
+    "/dev/tty",
+    "/dev/shm"
+   ],
+   "landlock": 7,
+   "left_in_shared_memory": []
+  },
+  "interpreter": "a throwaway environment made before the script started (uv venv, then its inline dependencies from wheels only); the script can read it and cannot write it",
+  "environment": [
+   "HOME",
+   "LANG",
+   "LC_CTYPE",
+   "PATH",
+   "PYTHONDONTWRITEBYTECODE",
+   "PYTHONNOUSERSITE",
+   "PYTHONPYCACHEPREFIX",
+   "SF_INSIDE_A_LOOK",
+   "TMPDIR",
+   "TZ"
+  ],
+  "launcher_settings": {}
+ },
+ "at": "2026-11-27T05:40:54Z",
+ "by": "agent:analysis"
+}

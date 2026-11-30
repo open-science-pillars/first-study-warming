@@ -1,0 +1,15 @@
+[exploring: output of LOOK-001]
+columns ['Source', 'Year', 'Mean']
+GCAG rows 2119 first 1850-01 last 2026-07 expected_rows 2119 years_not_12_months ['2026']
+GCAG mean -0.056 min -1.04 max 1.3481 nan 0
+GCAG mean 1850 1900 -0.357 n 612
+GCAG mean 1951 1980 -0.075 n 360
+GCAG mean 1981 2010 0.345 n 360
+GISTEMP rows 1752 first 1880-01 last 2025-12 expected_rows 1752 years_not_12_months []
+GISTEMP mean 0.083 min -0.81 max 1.48 nan 0
+GISTEMP mean 1850 1900 -0.218 n 252
+GISTEMP mean 1951 1980 -0.0 n 360
+GISTEMP mean 1981 2010 0.423 n 360
+common months 1752 1880-01 2025-12
+mean difference GISTEMP minus GCAG over common months 0.085 sd 0.067 corr 0.9872
+comparisons: 0

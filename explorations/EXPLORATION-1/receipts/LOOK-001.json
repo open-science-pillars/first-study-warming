@@ -1,0 +1,129 @@
+{
+ "way": "exploring",
+ "id": "LOOK-001",
+ "why": "the shape of the record before any statistic: rows, spans, gaps, incomplete years, baselines, and how far the two sources differ",
+ "argv": [
+  "uv",
+  "run",
+  "looks/shape.py",
+  "/home/claude/runs/warming/data/monthly.csv"
+ ],
+ "launcher": "uv run",
+ "script": {
+  "word": "looks/shape.py",
+  "sha256": "b0c9bf99f89bdce16fd825a5ba0f119f1a4395e40f79a522710b593fbb64e31c"
+ },
+ "inputs": [
+  {
+   "word": "/home/claude/runs/warming/data/monthly.csv",
+   "sha256": "9e48febb3d24df096b59dd00a508aae876080b4e77b0b03861ef21b202a1acf2",
+   "bytes": 81105
+  }
+ ],
+ "exit_code": 0,
+ "output": {
+  "file": "receipts/LOOK-001.out.txt",
+  "sha256": "f8020d53e36738cc9bf294d9d6797314a995a930fb8cc56fed43c28fdc3d8e55"
+ },
+ "standard_error": null,
+ "figures": [],
+ "comparisons_declared": 0,
+ "wrote": {},
+ "ran_in": {
+  "folder": "a scratch folder that held the files below and nothing else",
+  "confined": "kernel",
+  "placed": [
+   {
+    "word": "looks/shape.py",
+    "from": "looks/shape.py",
+    "at": "looks/shape.py",
+    "sha256": "b0c9bf99f89bdce16fd825a5ba0f119f1a4395e40f79a522710b593fbb64e31c",
+    "bytes": 1495,
+    "role": "script"
+   },
+   {
+    "word": "/home/claude/runs/warming/data/monthly.csv",
+    "from": "../../data/monthly.csv",
+    "at": "outside/01-monthly.csv",
+    "sha256": "9e48febb3d24df096b59dd00a508aae876080b4e77b0b03861ef21b202a1acf2",
+    "bytes": 81105,
+    "role": "named"
+   }
+  ],
+  "argv_as_run": [
+   "uv",
+   "run",
+   "looks/shape.py",
+   "outside/01-monthly.csv"
+  ],
+  "not_kept": [],
+  "processes_ended": 0,
+  "fence": {
+   "applied": true,
+   "tried_and_kept_out": [
+    "read /tmp/sf-look-51o650f4/kept-out.txt",
+    "read /home/claude/runs/warming/explorations/EXPLORATION-1",
+    "read /home/claude/runs/warming/explorations/EXPLORATION-1/exploration-log.jsonl",
+    "read /home/claude/runs/sf/tools/explore.py",
+    "write /tmp/sf-look-51o650f4",
+    "write /root/.cache/uv/environments-v2/explore-f8a0e6d94932c320",
+    "write /home/claude/runs/sf/tools",
+    "write /home/claude/runs/warming/explorations/EXPLORATION-1"
+   ],
+   "why_not": null,
+   "could_read": [
+    "/usr",
+    "/bin",
+    "/sbin",
+    "/lib",
+    "/lib64",
+    "/etc",
+    "/nix",
+    "/sys/devices/system/cpu",
+    "/proc/cpuinfo",
+    "/proc/meminfo",
+    "/proc/stat",
+    "/proc/filesystems",
+    "/proc/sys/kernel",
+    "/proc/sys/vm",
+    "/dev/null",
+    "/dev/zero",
+    "/dev/random",
+    "/dev/urandom",
+    "/dev/tty",
+    "/tmp/sf-look-51o650f4/private/env",
+    "/usr/local",
+    "/tmp/sf-look-51o650f4/private",
+    "/home/claude/runs/sf/tools/fence.py"
+   ],
+   "could_write": [
+    "/tmp/sf-look-51o650f4/work",
+    "/tmp/sf-look-51o650f4/tmp",
+    "/tmp/sf-look-51o650f4/cache",
+    "/tmp/sf-look-51o650f4/home",
+    "/dev/null",
+    "/dev/zero",
+    "/dev/tty",
+    "/dev/shm"
+   ],
+   "landlock": 7,
+   "left_in_shared_memory": []
+  },
+  "interpreter": "a throwaway environment made before the script started (uv venv, then its inline dependencies from wheels only); the script can read it and cannot write it",
+  "environment": [
+   "HOME",
+   "LANG",
+   "LC_CTYPE",
+   "PATH",
+   "PYTHONDONTWRITEBYTECODE",
+   "PYTHONNOUSERSITE",
+   "PYTHONPYCACHEPREFIX",
+   "SF_INSIDE_A_LOOK",
+   "TMPDIR",
+   "TZ"
+  ],
+  "launcher_settings": {}
+ },
+ "at": "2026-11-27T05:30:16Z",
+ "by": "agent:analysis"
+}

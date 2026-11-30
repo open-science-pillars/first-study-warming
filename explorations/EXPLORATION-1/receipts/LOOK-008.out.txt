@@ -1,0 +1,28 @@
+[exploring: output of LOOK-008]
+== GCAG annual hinge, break 2010: change 0.121 C/decade; residual lag-1 0.10
+  fixed rho 0.0: change 0.121 se 0.045 95% half width 0.091 (t quantile 2.01 on 53.0 df); interval includes zero: False
+  fixed rho 0.2: change 0.121 se 0.055 95% half width 0.113 (t quantile 2.03 on 34.3 df); interval includes zero: False
+  fixed rho 0.4: change 0.120 se 0.074 95% half width 0.154 (t quantile 2.08 on 21.0 df); interval includes zero: True
+  fixed rho 0.6: change 0.119 se 0.111 95% half width 0.244 (t quantile 2.20 on 11.0 df); interval includes zero: True
+  moving block bootstrap (block 5 years, 4000 draws, residuals of the hinge fit): change 95% range 0.039 to 0.199; share of draws at or below zero 0.001
+== GCAG annual hinge, break 2012: change 0.145 C/decade; residual lag-1 0.09
+  fixed rho 0.0: change 0.145 se 0.052 95% half width 0.103 (t quantile 2.01 on 53.0 df); interval includes zero: False
+  fixed rho 0.2: change 0.145 se 0.063 95% half width 0.128 (t quantile 2.03 on 34.3 df); interval includes zero: False
+  fixed rho 0.4: change 0.146 se 0.084 95% half width 0.174 (t quantile 2.08 on 21.0 df); interval includes zero: True
+  fixed rho 0.6: change 0.149 se 0.124 95% half width 0.274 (t quantile 2.20 on 11.0 df); interval includes zero: True
+  moving block bootstrap (block 5 years, 4000 draws, residuals of the hinge fit): change 95% range 0.057 to 0.236; share of draws at or below zero 0.000
+== GCAG monthly hinge break 2010 with ARMA(1,1) noise: change 0.115 C/decade, se 0.057, z 2.02; AR coef 0.85 MA coef -0.33; n 672
+== GISTEMP annual hinge, break 2010: change 0.157 C/decade; residual lag-1 0.15
+  fixed rho 0.0: change 0.157 se 0.044 95% half width 0.088 (t quantile 2.01 on 53.0 df); interval includes zero: False
+  fixed rho 0.2: change 0.159 se 0.053 95% half width 0.108 (t quantile 2.03 on 34.3 df); interval includes zero: False
+  fixed rho 0.4: change 0.161 se 0.071 95% half width 0.147 (t quantile 2.08 on 21.0 df); interval includes zero: False
+  fixed rho 0.6: change 0.165 se 0.105 95% half width 0.231 (t quantile 2.20 on 11.0 df); interval includes zero: True
+  moving block bootstrap (block 5 years, 4000 draws, residuals of the hinge fit): change 95% range 0.076 to 0.236; share of draws at or below zero 0.000
+== GISTEMP annual hinge, break 2012: change 0.186 C/decade; residual lag-1 0.14
+  fixed rho 0.0: change 0.186 se 0.050 95% half width 0.100 (t quantile 2.01 on 53.0 df); interval includes zero: False
+  fixed rho 0.2: change 0.189 se 0.060 95% half width 0.123 (t quantile 2.03 on 34.3 df); interval includes zero: False
+  fixed rho 0.4: change 0.192 se 0.080 95% half width 0.166 (t quantile 2.08 on 21.0 df); interval includes zero: False
+  fixed rho 0.6: change 0.199 se 0.118 95% half width 0.259 (t quantile 2.20 on 11.0 df); interval includes zero: True
+  moving block bootstrap (block 5 years, 4000 draws, residuals of the hinge fit): change 95% range 0.098 to 0.276; share of draws at or below zero 0.000
+== GISTEMP monthly hinge break 2010 with ARMA(1,1) noise: change 0.151 C/decade, se 0.054, z 2.79; AR coef 0.83 MA coef -0.33; n 672
+comparisons: 22

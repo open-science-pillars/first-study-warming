@@ -1,0 +1,7 @@
+[exploring: standard error of LOOK-007; not part of the output a recheck compares]
+/tmp/sf-look-zgkb_vmm/work/looks/predict2.py:60: RuntimeWarning: Mean of empty slice
+  mm = y[k26].mean() - (line(A, t[k26]).mean() + line(B, t[k26]).mean()) / 2
+/tmp/sf-look-zgkb_vmm/private/env/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/tmp/sf-look-zgkb_vmm/private/env/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:3862: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,

@@ -1,0 +1,70 @@
+# A proposal of the fresh data for a confirming study, written by tools/fresh_data.py from metadata only.
+# Do not edit it: the record beside the studies holds its checksum, and the study tool and the exploring tool
+# refuse a proposal that is not on it. A new choice is a new proposal.
+says: a proposal of the fresh data for a confirming study, made from metadata only; written by tools/fresh_data.py
+kind: next-release
+kind_in_words: the next data release (wait for it)
+what: 'every monthly anomaly that the source publishes after the last month in the file: NOAA GCAG after 2026-07
+  and NASA GISTEMP after 2025-12, as they come out. None of it exists in the file today, so none is fetched, opened
+  or looked at now'
+why_it_suits: 'The whole existing record has been seen: it is public, was analysed in the papers named in the request,
+  and the model that explores it knows this debate from training. So no existing month is unseen, and any set aside
+  of existing months (the newest seven of NOAA, or a span such as 2016 to 2025) would be a convenience of the procedure
+  and not a clean test. A random set aside is the weakest kind here, because neighbouring months share their errors
+  and their El Nino phase. Another site does not exist for one global series. The span the question is about is
+  the span the exploration needs, so a large set aside of it would be large but already seen. The months not yet
+  published are the only honestly fresh data, and the next release is the kind that holds them. It is small and
+  it arrives late: a few months to a year or two, so it allows a check of a prediction fixed beforehand (do the
+  new months sit inside the range a straight-line continuation of the earlier rate predicts, or the range a continuation
+  of the recent faster rate predicts) and cannot re-estimate a rate of warming or test a change of rate. Months
+  are strongly autocorrelated, so a handful of months is about one or two independent points, and one El Nino or
+  La Nina phase can dominate them. The knowledge base holds no page on this record, so no page gave the boundary:
+  it is the end of each source in the metadata, 2026-07 and 2025-12. The metadata announces no release date or size,
+  so the tool computes no size of the test; that gap is stated and not filled.'
+what_would_make_it_unfair: the next release reprocesses or revises past months or changes the baseline or method
+  (the tool cannot see it); a strong El Nino or La Nina phase in the new months that the working record never held;
+  the new months having been seen in the press or the papers before anyone checks them, so that they are only fresh
+  in being new and no longer unseen; a long wait that no one can plan around; and the two sources not ending together,
+  so that NASA's new months and NOAA's may not cover the same stretch
+caution: 'A new release can reprocess the old data too: if the working data changes with it, compare like with like,
+  and say which version of the working data the method was built on.'
+subject: &id001
+  record: global-surface-temperature
+  series: monthly-mean-anomaly
+rule:
+  release: next-monthly-update
+members: []
+test_size:
+  fresh_items: null
+  working_items: 2
+  fresh_observations: null
+  working_observations: 3871
+  expected_on: null
+  computed_here: counts of items and of observations (the `count` of each item), from the metadata
+  not_computed_here: 'the power of the plan''s rules at this size. This tool counts; it does not know the method.
+    The method''s known-answer tests are where power is measured: run them on synthetic cases of this size before
+    the lock (for the built-in gain method, `methods/gain/known_answer_tests.py --passes N`) and compare'
+metadata:
+  file: metadata-with-release.yaml
+  sha256: ae346f18ab367181e63d8b93619d3da112d188eb5507c3639d7177944235ac10
+  items: 2
+  fields:
+  - count
+  - end
+  - id
+  - name
+  - note
+  - start
+  what: monthly global mean surface temperature anomalies, two sources, one row per source and month
+set_aside_with:
+- --how
+- a new release
+- --set-aside-release
+- next-monthly-update
+held_out_for_the_plan:
+  pair: *id001
+proposed:
+  by: agent:analysis
+  model: claude-sonnet-5-5
+  at: '2026-11-27T05:29:00Z'
+  tool_sha256: 3fb32e7e5c9f50e0380a8afa1e87e7d5a0b2a7139c949752d368614667729674

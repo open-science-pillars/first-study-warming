@@ -1,0 +1,10 @@
+answer_is: checkable
+data_at_hand: "yes"
+mostly: computation
+person_must_supply: >
+  The difference in warming rate that matters (a size, not just "significant"); a decision on how to treat the fact that every existing month has already been seen, so a set-aside of old months is not a clean test and only months published later are truly fresh; the choice of periods (where 1970 to 2010 and 2010 to 2015 onward begin and end); and the so what, which no agent records.
+verdict: fit-with-a-person-steering
+why: >
+  Fitting trends and testing a change of slope is computation an agent does well and a reviewer can check against receipts. The hard parts are judgement: what counts as natural variation (autocorrelation, El Nino, volcanoes, solar), how much freedom there is in choosing break dates, and that the agent knows this debate from training, so it cannot be blind to the answer.
+taste_needed: >
+  Someone who knows climate time series: how autocorrelated monthly anomalies inflate confidence, how ENSO and volcanic adjustment (as in Foster and Rahmstorf) changes a trend, why a break point chosen after looking is biased toward acceleration, and why two sources with different baselines are compared by change, not level. Plots of the residuals and of trend against start year need a person's eye. A result that merely repeats the headline claims, or a slope change that vanishes with a reasonable start date, would be unremarkable.

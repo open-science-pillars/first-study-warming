@@ -1,0 +1,28 @@
+[exploring: output of LOOK-007]
+== GCAG annual means placed at year plus one half
+  line A: slope 0.188 C/decade; mean of monthly values minus line over its own fitting span -0.000 C (should be near zero); monthly sd 0.136; monthly lag-1 0.65
+  line B: slope 0.360 C/decade; mean of monthly values minus line over its own fitting span 0.000 C (should be near zero); monthly sd 0.143; monthly lag-1 0.75
+  annual rho 0.3: line A at 2027.0: 0.930 C, se 0.066 (slope se 0.017 C/decade, neff 22.1, t quantile 2.09); line B: 1.134 C, se 0.079 (slope se 0.083 C/decade, neff 8.1, t quantile 2.44); gap B minus A 0.204 C
+  annual rho 0.5: line A at 2027.0: 0.930 C, se 0.084 (slope se 0.022 C/decade, neff 13.7, t quantile 2.19); line B: 1.134 C, se 0.101 (slope se 0.106 C/decade, neff 5.0, t quantile 3.18); gap B minus A 0.204 C
+  midpoint offset (difference that matters) 0.102 C; se of the midpoint with annual rho 0.5 0.066 C
+  monthly rho 0.65: 12 months: half width of 95% on mean minus midpoint 0.218; 18 months: half width of 95% on mean minus midpoint 0.193; 24 months: half width of 95% on mean minus midpoint 0.179; 36 months: half width of 95% on mean minus midpoint 0.164; 48 months: half width of 95% on mean minus midpoint 0.156; 60 months: half width of 95% on mean minus midpoint 0.151; 120 months: half width of 95% on mean minus midpoint 0.140
+    fewest months for which a mean exactly on line B would be supported: None
+  monthly rho 0.75: 12 months: half width of 95% on mean minus midpoint 0.250; 18 months: half width of 95% on mean minus midpoint 0.217; 24 months: half width of 95% on mean minus midpoint 0.199; 36 months: half width of 95% on mean minus midpoint 0.179; 48 months: half width of 95% on mean minus midpoint 0.168; 60 months: half width of 95% on mean minus midpoint 0.161; 120 months: half width of 95% on mean minus midpoint 0.146
+    fewest months for which a mean exactly on line B would be supported: None
+  monthly rho 0.85: 12 months: half width of 95% on mean minus midpoint 0.309; 18 months: half width of 95% on mean minus midpoint 0.266; 24 months: half width of 95% on mean minus midpoint 0.239; 36 months: half width of 95% on mean minus midpoint 0.209; 48 months: half width of 95% on mean minus midpoint 0.192; 60 months: half width of 95% on mean minus midpoint 0.181; 120 months: half width of 95% on mean minus midpoint 0.157
+    fewest months for which a mean exactly on line B would be supported: None
+  working data, already public, not a check: 7 months of the last partial year; mean minus line A 0.126 C; mean minus line B -0.066 C; mean minus midpoint 0.030 C
+== GISTEMP annual means placed at year plus one half
+  line A: slope 0.179 C/decade; mean of monthly values minus line over its own fitting span 0.000 C (should be near zero); monthly sd 0.139; monthly lag-1 0.61
+  line B: slope 0.386 C/decade; mean of monthly values minus line over its own fitting span 0.000 C (should be near zero); monthly sd 0.151; monthly lag-1 0.70
+  annual rho 0.3: line A at 2027.0: 0.977 C, se 0.063 (slope se 0.017 C/decade, neff 22.1, t quantile 2.09); line B: 1.241 C, se 0.080 (slope se 0.084 C/decade, neff 8.1, t quantile 2.44); gap B minus A 0.264 C
+  annual rho 0.5: line A at 2027.0: 0.977 C, se 0.081 (slope se 0.021 C/decade, neff 13.7, t quantile 2.19); line B: 1.241 C, se 0.102 (slope se 0.107 C/decade, neff 5.0, t quantile 3.18); gap B minus A 0.264 C
+  midpoint offset (difference that matters) 0.132 C; se of the midpoint with annual rho 0.5 0.065 C
+  monthly rho 0.65: 12 months: half width of 95% on mean minus midpoint 0.225; 18 months: half width of 95% on mean minus midpoint 0.198; 24 months: half width of 95% on mean minus midpoint 0.183; 36 months: half width of 95% on mean minus midpoint 0.166; 48 months: half width of 95% on mean minus midpoint 0.157; 60 months: half width of 95% on mean minus midpoint 0.152; 120 months: half width of 95% on mean minus midpoint 0.140
+    fewest months for which a mean exactly on line B would be supported: None
+  monthly rho 0.75: 12 months: half width of 95% on mean minus midpoint 0.259; 18 months: half width of 95% on mean minus midpoint 0.224; 24 months: half width of 95% on mean minus midpoint 0.204; 36 months: half width of 95% on mean minus midpoint 0.182; 48 months: half width of 95% on mean minus midpoint 0.170; 60 months: half width of 95% on mean minus midpoint 0.162; 120 months: half width of 95% on mean minus midpoint 0.146
+    fewest months for which a mean exactly on line B would be supported: None
+  monthly rho 0.85: 12 months: half width of 95% on mean minus midpoint 0.322; 18 months: half width of 95% on mean minus midpoint 0.276; 24 months: half width of 95% on mean minus midpoint 0.247; 36 months: half width of 95% on mean minus midpoint 0.215; 48 months: half width of 95% on mean minus midpoint 0.197; 60 months: half width of 95% on mean minus midpoint 0.185; 120 months: half width of 95% on mean minus midpoint 0.159
+    fewest months for which a mean exactly on line B would be supported: None
+  working data, already public, not a check: 0 months of the last partial year; mean minus line A nan C; mean minus line B nan C; mean minus midpoint nan C
+comparisons: 60

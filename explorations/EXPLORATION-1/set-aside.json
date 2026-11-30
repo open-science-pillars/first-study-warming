@@ -1,0 +1,47 @@
+{
+ "way": "exploring",
+ "exploration": "EXPLORATION-1",
+ "set_aside": {
+  "how": "a new release",
+  "subject": {
+   "record": "global-surface-temperature",
+   "series": "monthly-mean-anomaly"
+  },
+  "window": null,
+  "sites": [],
+  "releases": [
+   "next-monthly-update"
+  ],
+  "paths": [],
+  "also_set_aside": [],
+  "time_keys": [
+   "time",
+   "t",
+   "date",
+   "datetime",
+   "timestamp"
+  ],
+  "why": "the only honestly unseen data are the months not yet published; the whole existing record is public and has been seen, so no existing month is set aside; no knowledge page gave a boundary, it is the end of each source in the metadata",
+  "working": {
+   "description": "the whole existing record, both sources, NOAA 1850-01 to 2026-07 and NASA 1880-01 to 2025-12, all of it seen by everyone",
+   "window": {
+    "start": "1850-01-01",
+    "end": "2026-07-31"
+   },
+   "places": [
+    "../../data/monthly.csv"
+   ]
+  },
+  "fresh_data": {
+   "file": "/home/claude/runs/warming/explorations/EXPLORATION-1/fresh-data.yaml",
+   "sha256": "f4948719244d200df31fc3dfdaea5a7e61f596fb7cd77064b73feb5276267d80",
+   "kind": "next-release",
+   "kind_in_words": "the next data release (wait for it)",
+   "proposed_by": "agent:analysis",
+   "proposed_at": "2026-11-27T05:29:00Z",
+   "seed_sha256": null
+  }
+ },
+ "started": "0:e9857c5168870c738f59a772d3aa83fa1317fb726f948f8e1dd3d7e8c96c7fa7",
+ "says": "what this exploration does not look at; a look that names it is refused"
+}

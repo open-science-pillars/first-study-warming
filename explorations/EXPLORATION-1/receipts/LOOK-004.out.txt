@@ -1,0 +1,12 @@
+[exploring: output of LOOK-004]
+== GCAG observed max t 2.81 at break 2012 ; t at break 2010: 2.66 ; t at break 2015: 2.57
+  null: straight line plus AR(1), rho from straight line residuals 1970 to 2025 = 0.20, sd 0.104 C, 5000 draws
+  share of null draws with scan max t at or above observed 2.81: 0.0294; fixed break 2010 one sided share 0.0162; fixed break 2015 share 0.0206; 95th percentile of null max t 2.47
+  null: straight line plus AR(1), rho from 1970 to 2010 residuals = 0.03, sd 0.104 C, 5000 draws
+  share of null draws with scan max t at or above observed 2.81: 0.0144; fixed break 2010 one sided share 0.0088; fixed break 2015 share 0.0094; 95th percentile of null max t 2.18
+== GISTEMP observed max t 3.73 at break 2012 ; t at break 2010: 3.57 ; t at break 2015: 3.42
+  null: straight line plus AR(1), rho from straight line residuals 1970 to 2025 = 0.29, sd 0.105 C, 5000 draws
+  share of null draws with scan max t at or above observed 3.73: 0.0116; fixed break 2010 one sided share 0.0064; fixed break 2015 share 0.0078; 95th percentile of null max t 2.81
+  null: straight line plus AR(1), rho from 1970 to 2010 residuals = 0.05, sd 0.105 C, 5000 draws
+  share of null draws with scan max t at or above observed 3.73: 0.0010; fixed break 2010 one sided share 0.0002; fixed break 2015 share 0.0002; 95th percentile of null max t 2.13
+comparisons: 50

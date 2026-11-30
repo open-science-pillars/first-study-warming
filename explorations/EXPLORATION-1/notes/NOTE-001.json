@@ -1,0 +1,12 @@
+{
+ "way": "exploring",
+ "id": "NOTE-001",
+ "at": "2026-11-27T05:30:02Z",
+ "by": "agent:analysis",
+ "kind": "missing",
+ "about": "the wiki",
+ "text": "no page on global surface temperature, its sources, baselines, ENSO, volcanic or solar effects, or how to test a change of slope; the only listed page is about a synthetic example",
+ "evidence": null,
+ "status": "open",
+ "from": "an exploration: what it says was seen while exploring and is not a tested claim"
+}

@@ -1,0 +1,150 @@
+{
+ "way": "exploring",
+ "id": "LOOK-011",
+ "why": "residuals and their autocorrelation for the straight line and the hinge, to see whether first order noise is a fair model",
+ "argv": [
+  "uv",
+  "run",
+  "looks/resid.py",
+  "/home/claude/runs/warming/data/monthly.csv"
+ ],
+ "launcher": "uv run",
+ "script": {
+  "word": "looks/resid.py",
+  "sha256": "af95dde119e268a6281dc16ac8ae95e63e1d6cb3671008c3aa02556625ccab9c"
+ },
+ "inputs": [
+  {
+   "word": "/home/claude/runs/warming/data/monthly.csv",
+   "sha256": "9e48febb3d24df096b59dd00a508aae876080b4e77b0b03861ef21b202a1acf2",
+   "bytes": 81105
+  },
+  {
+   "word": "/home/claude/runs/warming/explorations/EXPLORATION-1/looks/common.py",
+   "sha256": "e06a11222aca1ad1aede071f5918a5e074137308d8d6425917bf8bc015548c1e",
+   "bytes": 1338
+  }
+ ],
+ "exit_code": 0,
+ "output": {
+  "file": "receipts/LOOK-011.out.txt",
+  "sha256": "06f36c8ed783d3d017161337963a4f3862b06a78d83fed25deb854ced6233665"
+ },
+ "standard_error": null,
+ "figures": [
+  {
+   "file": "figures/residuals-acf.png",
+   "sha256": "9d62ccedb857ebee2d901592c0dd06f382c287439521027f05b5c16dd4e5cfe2",
+   "bytes": 131791
+  }
+ ],
+ "comparisons_declared": 4,
+ "wrote": {
+  "figures/residuals-acf.png": "9d62ccedb857ebee2d901592c0dd06f382c287439521027f05b5c16dd4e5cfe2"
+ },
+ "ran_in": {
+  "folder": "a scratch folder that held the files below and nothing else",
+  "confined": "kernel",
+  "placed": [
+   {
+    "word": "looks/resid.py",
+    "from": "looks/resid.py",
+    "at": "looks/resid.py",
+    "sha256": "af95dde119e268a6281dc16ac8ae95e63e1d6cb3671008c3aa02556625ccab9c",
+    "bytes": 1799,
+    "role": "script"
+   },
+   {
+    "word": "/home/claude/runs/warming/data/monthly.csv",
+    "from": "../../data/monthly.csv",
+    "at": "outside/01-monthly.csv",
+    "sha256": "9e48febb3d24df096b59dd00a508aae876080b4e77b0b03861ef21b202a1acf2",
+    "bytes": 81105,
+    "role": "named"
+   },
+   {
+    "word": "/home/claude/runs/warming/explorations/EXPLORATION-1/looks/common.py",
+    "from": "looks/common.py",
+    "at": "looks/common.py",
+    "sha256": "e06a11222aca1ad1aede071f5918a5e074137308d8d6425917bf8bc015548c1e",
+    "bytes": 1338,
+    "role": "also-reads"
+   }
+  ],
+  "argv_as_run": [
+   "uv",
+   "run",
+   "looks/resid.py",
+   "outside/01-monthly.csv"
+  ],
+  "not_kept": [],
+  "processes_ended": 0,
+  "fence": {
+   "applied": true,
+   "tried_and_kept_out": [
+    "read /tmp/sf-look-1d0hq8dg/kept-out.txt",
+    "read /home/claude/runs/warming/explorations/EXPLORATION-1",
+    "read /home/claude/runs/warming/explorations/EXPLORATION-1/exploration-log.jsonl",
+    "read /home/claude/runs/sf/tools/explore.py",
+    "write /tmp/sf-look-1d0hq8dg",
+    "write /root/.cache/uv/environments-v2/explore-f8a0e6d94932c320",
+    "write /home/claude/runs/sf/tools",
+    "write /home/claude/runs/warming/explorations/EXPLORATION-1"
+   ],
+   "why_not": null,
+   "could_read": [
+    "/usr",
+    "/bin",
+    "/sbin",
+    "/lib",
+    "/lib64",
+    "/etc",
+    "/nix",
+    "/sys/devices/system/cpu",
+    "/proc/cpuinfo",
+    "/proc/meminfo",
+    "/proc/stat",
+    "/proc/filesystems",
+    "/proc/sys/kernel",
+    "/proc/sys/vm",
+    "/dev/null",
+    "/dev/zero",
+    "/dev/random",
+    "/dev/urandom",
+    "/dev/tty",
+    "/tmp/sf-look-1d0hq8dg/private/env",
+    "/usr/local",
+    "/tmp/sf-look-1d0hq8dg/private",
+    "/home/claude/runs/sf/tools/fence.py"
+   ],
+   "could_write": [
+    "/tmp/sf-look-1d0hq8dg/work",
+    "/tmp/sf-look-1d0hq8dg/tmp",
+    "/tmp/sf-look-1d0hq8dg/cache",
+    "/tmp/sf-look-1d0hq8dg/home",
+    "/dev/null",
+    "/dev/zero",
+    "/dev/tty",
+    "/dev/shm"
+   ],
+   "landlock": 7,
+   "left_in_shared_memory": []
+  },
+  "interpreter": "a throwaway environment made before the script started (uv venv, then its inline dependencies from wheels only); the script can read it and cannot write it",
+  "environment": [
+   "HOME",
+   "LANG",
+   "LC_CTYPE",
+   "PATH",
+   "PYTHONDONTWRITEBYTECODE",
+   "PYTHONNOUSERSITE",
+   "PYTHONPYCACHEPREFIX",
+   "SF_INSIDE_A_LOOK",
+   "TMPDIR",
+   "TZ"
+  ],
+  "launcher_settings": {}
+ },
+ "at": "2026-11-27T05:41:57Z",
+ "by": "agent:analysis"
+}
