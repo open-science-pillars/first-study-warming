@@ -1,16 +1,16 @@
 {
  "schema": "science-factory/member-status/v1",
  "kind": "report",
- "made_at": "2026-11-30T04:27:59Z",
+ "made_at": "2026-11-30T20:30:45Z",
  "repository": "open-science-pillars/first-study-warming",
- "from_commit": "d202ffc4dc0e9b33ca683dd5ad6de71cb84fec79",
+ "from_commit": "d8f73f87856b41aacb81cd20a7abef968d90ccc2",
  "factory": {
   "version": "0.39.0+local.1",
   "definition_sha256": "b5007680a329499366ab2237acdeaf277ac9ce8dc1401f71533352a1b2cbe705"
  },
  "body": {
   "schema": "science-factory/report/v1",
-  "made_at": "2026-11-30T04:27:59Z",
+  "made_at": "2026-11-30T20:30:44Z",
   "workspace": "/home/runner/work/first-study-warming/first-study-warming",
   "definition": {
    "version": "0.39.0+local.1",
@@ -51,7 +51,7 @@
     "path": "explorations/EXPLORATION-1",
     "id": "EXPLORATION-1",
     "kind": "exploring",
-    "stage": "so-what",
+    "stage": "explore",
     "outcome": "no outcome yet",
     "periods": [
      {
@@ -76,13 +76,13 @@
       "stage": "lead, review and so what",
       "first_event": 22,
       "from": "2026-11-27T05:33:04Z",
-      "to": "2026-11-30T04:27:59Z",
-      "seconds": 255295,
+      "to": "2026-11-30T20:30:44Z",
+      "seconds": 313060,
       "so_far": true,
       "waiting_on_a_person": false
      }
     ],
-    "waiting_on_a_person_seconds": 254328,
+    "waiting_on_a_person_seconds": 254330,
     "models": {
      "set aside and read what is known": {
       "claude-sonnet-5-5": 7
@@ -105,7 +105,7 @@
   "totals": {
    "by_stage": {
     "confirming: ask": 1,
-    "exploring: so-what": 1
+    "exploring: explore": 1
    },
    "by_outcome": {
     "supported": 0,
@@ -122,9 +122,9 @@
    "seconds_by_stage": {
     "exploration: set aside and read what is known": 71,
     "exploration: explore": 168,
-    "exploration: lead, review and so what": 255295
+    "exploration: lead, review and so what": 313060
    },
-   "waiting_on_a_person_seconds": 254328,
+   "waiting_on_a_person_seconds": 254330,
    "models_by_stage": {
     "study: before any stage": {
      "claude-opus-5-5": 1
