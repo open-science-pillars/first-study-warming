@@ -1,16 +1,16 @@
 {
  "schema": "science-factory/member-status/v1",
  "kind": "report",
- "made_at": "2026-11-30T01:23:48Z",
+ "made_at": "2026-11-30T01:26:47Z",
  "repository": "open-science-pillars/first-study-warming",
- "from_commit": "a2fdee1e9e2ba0b4653b8ee1c944b6549732045a",
+ "from_commit": "d491a5f06cd36d60306cd241edfa06df1682a1c4",
  "factory": {
   "version": "0.38.0+local.1",
   "definition_sha256": "1bc0732a9c63808474a8878504d66f4581e234838fd8a0c2ffd1c30e76b8a8cf"
  },
  "body": {
   "schema": "science-factory/report/v1",
-  "made_at": "2026-11-30T01:23:47Z",
+  "made_at": "2026-11-30T01:26:47Z",
   "workspace": "/home/runner/work/first-study-warming/first-study-warming",
   "definition": {
    "version": "0.38.0+local.1",
@@ -76,13 +76,13 @@
       "stage": "lead, review and so what",
       "first_event": 22,
       "from": "2026-11-27T05:33:04Z",
-      "to": "2026-11-30T01:23:47Z",
-      "seconds": 244243,
+      "to": "2026-11-30T01:26:47Z",
+      "seconds": 244423,
       "so_far": true,
       "waiting_on_a_person": false
      }
     ],
-    "waiting_on_a_person_seconds": 243276,
+    "waiting_on_a_person_seconds": 243456,
     "models": {
      "set aside and read what is known": {
       "claude-sonnet-5-5": 7
@@ -122,9 +122,9 @@
    "seconds_by_stage": {
     "exploration: set aside and read what is known": 71,
     "exploration: explore": 168,
-    "exploration: lead, review and so what": 244243
+    "exploration: lead, review and so what": 244423
    },
-   "waiting_on_a_person_seconds": 243276,
+   "waiting_on_a_person_seconds": 243456,
    "models_by_stage": {
     "study: before any stage": {
      "claude-opus-5-5": 1
