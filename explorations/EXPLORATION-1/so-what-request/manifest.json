@@ -1,0 +1,45 @@
+{
+ "act": "so-what",
+ "answer": "try-instead",
+ "evidence_summary_sha": "1191e69f97b4d7fda94d871cff9157503c895809f37255482f7fd1cf8948467a",
+ "exploration": "EXPLORATION-1",
+ "figures": {
+  "figures/hinge-scan.png": "7a71ac5992d0bf9752fb3b0782830621e804ea2c3ddd59c2314ef2dc8c0cf3e2",
+  "figures/residuals-acf.png": "9d62ccedb857ebee2d901592c0dd06f382c287439521027f05b5c16dd4e5cfe2",
+  "figures/scan-null-v2.png": "c44015cab52a8d4fa04a83cda33473247515e602f730bb169f0da2a6cdaaa700",
+  "figures/two-lines-v2.png": "ab2ffc1cb33f6d3d4751f252878a66c009a56944cbcb9b155a38c22f8f0e530b"
+ },
+ "id": "EXPLORATION-1",
+ "in_words": "Worth confirming in spirit, because whether warming has sped up is a live question with real consequences, and an independent test with its rules fixed before any new data is what the published claims don't have. But the raw rate is the less interesting question: I care more about whether the speed-up survives once El Nino, volcanoes and the sun are taken out. A speed-up of at least 0.05 C per decade would matter, about a quarter faster than the earlier rate; below that it is not a change worth acting on. Use NOAA's Oceanic Nino Index, a stratospheric aerosol series and a total solar irradiance series, each with a fitted lag. (These words were drafted by Claude at the person's request, from what a climate scientist would likely say, and adopted by the person as their own.)",
+ "lead": {
+  "json_sha": "84427a446da4757891e72a31c792fe274106b99db04b20b476221757d90d80a4",
+  "md_sha": "9094702bb9cd08dfc1be7ec7ce54a3e447a982908e82528267e03aee009da083",
+  "version": 3
+ },
+ "log_head": {
+  "hash": "d030ac63d09601805581531c2854632d549ebc5caea5e9826edff62d5396c84b",
+  "seq": 40
+ },
+ "prepared": {
+  "at": "2026-11-30T03:49:07Z",
+  "by": "agent:coordinating",
+  "model": "claude-opus-5-5"
+ },
+ "protected_branch": "main",
+ "question": {
+  "file": "so-what/QUESTION-001.md",
+  "n": 1,
+  "sha": "d275c7f0418daa0adb81985e500d4189bca14d22abed65fd66bc05e40694092d"
+ },
+ "repository": "open-science-pillars/first-study-warming",
+ "review": {
+  "by": "agent:review",
+  "file": "verdicts/REVIEW-003.md",
+  "sha": "4356a9d5ab5fad36925a7d218b0fc1388c00e761918908412830b754df57ffa7",
+  "verdict": "no-holes-found"
+ },
+ "schema": "science-factory/so-what-request/v1",
+ "words": {
+  "direction": "Explore the adjusted question on the existing record first: remove El Nino (NOAA's Oceanic Nino Index), volcanic aerosol (a stratospheric aerosol series) and solar variation (a total solar irradiance series), each with a fitted lag, as Foster and Rahmstorf did; then ask whether the rate since about 2010 is faster than the 1970 to 2010 rate by at least 0.05 C per decade. Confirm on fresh data after that."
+ }
+}
