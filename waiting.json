@@ -1,16 +1,16 @@
 {
  "schema": "science-factory/member-status/v1",
  "kind": "waiting",
- "made_at": "2026-11-30T04:27:59Z",
+ "made_at": "2026-11-30T19:23:26Z",
  "repository": "open-science-pillars/first-study-warming",
- "from_commit": "d202ffc4dc0e9b33ca683dd5ad6de71cb84fec79",
+ "from_commit": "d8f73f87856b41aacb81cd20a7abef968d90ccc2",
  "factory": {
   "version": "0.39.0+local.1",
   "definition_sha256": "b5007680a329499366ab2237acdeaf277ac9ce8dc1401f71533352a1b2cbe705"
  },
  "body": {
   "schema": "science-factory/waiting/v1",
-  "asked_at": "2026-11-30T04:27:59Z",
+  "asked_at": "2026-11-30T19:23:26Z",
   "standings": {
    "asked_now": true,
    "words": "asked of GitHub now, with the token in the environment"
@@ -25,23 +25,22 @@
     "kind": "exploration",
     "id": "EXPLORATION-1",
     "path": "explorations/EXPLORATION-1",
-    "stage": "so-what",
+    "stage": "explore",
     "outcome": null,
     "tracking_issue": null,
     "items": [
      {
-      "what": "so-what-request-not-merged",
-      "wanted": "the so what: the person reads what the agent wrote up from their words, approves and merges its pull request into `main`",
-      "since": "2026-11-30T03:49:07Z",
-      "who": "people",
+      "what": "try-instead-not-picked-up",
+      "wanted": "a person asked to try instead: Explore the adjusted question on the existing record first: remove El Nino (NOAA's Oceanic Nino Index), volcanic aerosol (a stratospheric aerosol series) and solar variation (a total solar irradiance series), each with a fitted lag, as Foster and Rahmstorf did; then ask whether the rate since about 2010 is faster than the 1970 to 2010 rate by at least 0.05 C per decade. Confirm on fresh data after that.",
+      "since": "2026-11-30T04:28:01Z",
+      "who": "agent:analysis",
       "next_step": {
-       "do": "read explorations/EXPLORATION-1/so-what-request/EVIDENCE.md (the pull request shows it): your answer and your words first, then the lead and its figures; approve and merge if it is yours. If no pull request carries it yet, the agent pushes it by the route its command printed",
-       "open": "https://github.com/open-science-pillars/first-study-warming/pulls?q=is%3Apr+EXPLORATION-1+so-what-request"
+       "do": "the coordinating agent starts the analysis agent on that direction; it looks, records choices, and writes up a new version of the lead, which is reviewed and answered again",
+       "command": "uv run tools/explore.py look --exploration explorations/EXPLORATION-1 --by agent:analysis --model MODEL --why \"Explore the adjusted question on the existing record first: \" -- uv run SCRIPT DATA"
       },
+      "standing": "try-instead (direction: Explore the adjusted question on the existing record first: remove El Nino (NOAA's Oceanic Nino Index), volcanic aerosol (a stratospheric aerosol series) and solar variation (a total solar irradiance series), each with a fitted lag, as Foster and Rahmstorf did; then ask whether the rate since about 2010 is faster than the 1970 to 2010 rate by at least 0.05 C per decade. Confirm on fresh data after that.), by platform:github (pull request 7, merged as d202ffc4dc0e; approved, as the job recorded it, by PaulMRamirez, not confirmed by the platform) (in their words: \"Worth confirming in spirit, because whether warming has sped up is a live question with real consequences, and an independent test with its rules fixed before any new data is what the published claims don't have. But the raw rate is the less interesting question: I care more about whether the speed-up survives once El Nino, volcanoes and the sun are taken out. A speed-up of at least 0.05 C per decade would matter, about a quarter faster than the earlier rate; below that it is not a change worth acting on. Use NOAA's Oceanic Nino Index, a stratospheric aerosol series and a total solar irradiance series, each with a fitted lag. (These words were drafted by Claude at the person's request, from what a climate scientist would likely say, and adopted by the person as their own.)\"), on lead version 3; standing: merge found, people not verified, asked now",
       "details": {
-       "answer": "try-instead",
-       "lead": "explorations/EXPLORATION-1/lead.md",
-       "lead_sha256": "84427a446da4757891e72a31c792fe274106b99db04b20b476221757d90d80a4"
+       "direction": "Explore the adjusted question on the existing record first: remove El Nino (NOAA's Oceanic Nino Index), volcanic aerosol (a stratospheric aerosol series) and solar variation (a total solar irradiance series), each with a fitted lag, as Foster and Rahmstorf did; then ask whether the rate since about 2010 is faster than the 1970 to 2010 rate by at least 0.05 C per decade. Confirm on fresh data after that."
       }
      }
     ]
@@ -52,7 +51,7 @@
    "groups": 1,
    "items": 1,
    "by_what": {
-    "so-what-request-not-merged": 1
+    "try-instead-not-picked-up": 1
    }
   },
   "says": "Read from the workspace's own files and logs; nothing here is written or decided. A standing is GitHub's answer only when it was asked now, with a token; otherwise it is what git here shows, and an earlier answer in the log is not re-checked now."
