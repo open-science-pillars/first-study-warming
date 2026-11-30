@@ -1,0 +1,32 @@
+{
+ "schema": "science-factory/member-status/v1",
+ "kind": "waiting",
+ "made_at": "2026-11-30T01:22:01Z",
+ "repository": "open-science-pillars/first-study-warming",
+ "from_commit": "8614ec3788a375ba1fb436704325e1b769e882f0",
+ "factory": {
+  "version": "0.38.0+local.1",
+  "definition_sha256": "1bc0732a9c63808474a8878504d66f4581e234838fd8a0c2ffd1c30e76b8a8cf"
+ },
+ "body": {
+  "schema": "science-factory/waiting/v1",
+  "asked_at": "2026-11-30T01:22:01Z",
+  "standings": {
+   "asked_now": true,
+   "words": "asked of GitHub now, with the token in the environment"
+  },
+  "workspaces": [
+   "/home/runner/work/first-study-warming/first-study-warming"
+  ],
+  "repository": "open-science-pillars/first-study-warming",
+  "groups": [],
+  "tracking_issues": [],
+  "counts": {
+   "groups": 0,
+   "items": 0,
+   "by_what": {}
+  },
+  "says": "Read from the workspace's own files and logs; nothing here is written or decided. A standing is GitHub's answer only when it was asked now, with a token; otherwise it is what git here shows, and an earlier answer in the log is not re-checked now."
+ },
+ "assignees": {}
+}
