@@ -1,20 +1,20 @@
 {
  "schema": "science-factory/member-status/v1",
  "kind": "report",
- "made_at": "2026-11-30T01:26:47Z",
+ "made_at": "2026-11-30T03:52:38Z",
  "repository": "open-science-pillars/first-study-warming",
- "from_commit": "d491a5f06cd36d60306cd241edfa06df1682a1c4",
+ "from_commit": "517e52c0622f641e8225d9612133e7d80b45e060",
  "factory": {
-  "version": "0.38.0+local.1",
-  "definition_sha256": "1bc0732a9c63808474a8878504d66f4581e234838fd8a0c2ffd1c30e76b8a8cf"
+  "version": "0.39.0+local.1",
+  "definition_sha256": "b5007680a329499366ab2237acdeaf277ac9ce8dc1401f71533352a1b2cbe705"
  },
  "body": {
   "schema": "science-factory/report/v1",
-  "made_at": "2026-11-30T01:26:47Z",
+  "made_at": "2026-11-30T03:52:38Z",
   "workspace": "/home/runner/work/first-study-warming/first-study-warming",
   "definition": {
-   "version": "0.38.0+local.1",
-   "sha256": "1bc0732a9c63808474a8878504d66f4581e234838fd8a0c2ffd1c30e76b8a8cf"
+   "version": "0.39.0+local.1",
+   "sha256": "b5007680a329499366ab2237acdeaf277ac9ce8dc1401f71533352a1b2cbe705"
   },
   "why_no_score": "This report counts and ranks nothing: it gives no factory a score by how many findings were supported, because a factory rewarded for supported findings drifts toward agreeing with its claims, and a refuted or inconclusive result is as much a result as a supported one.",
   "studies": [
@@ -76,13 +76,13 @@
       "stage": "lead, review and so what",
       "first_event": 22,
       "from": "2026-11-27T05:33:04Z",
-      "to": "2026-11-30T01:26:47Z",
-      "seconds": 244423,
+      "to": "2026-11-30T03:52:38Z",
+      "seconds": 253174,
       "so_far": true,
       "waiting_on_a_person": false
      }
     ],
-    "waiting_on_a_person_seconds": 243456,
+    "waiting_on_a_person_seconds": 252207,
     "models": {
      "set aside and read what is known": {
       "claude-sonnet-5-5": 7
@@ -122,9 +122,9 @@
    "seconds_by_stage": {
     "exploration: set aside and read what is known": 71,
     "exploration: explore": 168,
-    "exploration: lead, review and so what": 244423
+    "exploration: lead, review and so what": 253174
    },
-   "waiting_on_a_person_seconds": 243456,
+   "waiting_on_a_person_seconds": 252207,
    "models_by_stage": {
     "study: before any stage": {
      "claude-opus-5-5": 1
