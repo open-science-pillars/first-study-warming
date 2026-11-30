@@ -1,0 +1,42 @@
+# agent-requests: the agent is the author of a request, a person is the one who approves and merges it.
+#   Work an agent prepares (a lock request, a signature request, a draft) is pushed to a branch named agent/...;
+#   this workflow opens the pull request with the token of the repository's own GitHub App, so the platform
+#   names the App's bot as the author. A person reviews, approves and merges: the approval counts, because it
+#   is not the author's. The App's id and private key are the secrets SF_AGENT_APP_ID and SF_AGENT_APP_KEY,
+#   set by a person in the repository's settings and written nowhere else.
+name: requests by the agent
+
+on:
+  push:
+    branches: ['agent/**']
+
+permissions:
+  contents: read
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: app
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.SF_AGENT_APP_ID }}
+          private-key: ${{ secrets.SF_AGENT_APP_KEY }}
+      - name: Open the pull request as the agent, once per branch
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq 'length')
+          if [ "$open" != "0" ]; then echo "a pull request is already open for $BRANCH"; exit 0; fi
+          title=$(git log -1 --format=%s)
+          body_file=$(git log -1 --format=%b | sed -n 's/^Request-Body: //p' | head -1)
+          if [ -n "$body_file" ] && [ -f "$body_file" ]; then
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" --title "$title" --body-file "$body_file"
+          else
+            git log -1 --format=%b > "$RUNNER_TEMP/body.md"
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          fi
