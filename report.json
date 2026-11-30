@@ -1,0 +1,117 @@
+{
+ "schema": "science-factory/member-status/v1",
+ "kind": "report",
+ "made_at": "2026-11-30T01:22:02Z",
+ "repository": "open-science-pillars/first-study-warming",
+ "from_commit": "8614ec3788a375ba1fb436704325e1b769e882f0",
+ "factory": {
+  "version": "0.38.0+local.1",
+  "definition_sha256": "1bc0732a9c63808474a8878504d66f4581e234838fd8a0c2ffd1c30e76b8a8cf"
+ },
+ "body": {
+  "schema": "science-factory/report/v1",
+  "made_at": "2026-11-30T01:22:01Z",
+  "workspace": "/home/runner/work/first-study-warming/first-study-warming",
+  "definition": {
+   "version": "0.38.0+local.1",
+   "sha256": "1bc0732a9c63808474a8878504d66f4581e234838fd8a0c2ffd1c30e76b8a8cf"
+  },
+  "why_no_score": "This report counts and ranks nothing: it gives no factory a score by how many findings were supported, because a factory rewarded for supported findings drifts toward agreeing with its claims, and a refuted or inconclusive result is as much a result as a supported one.",
+  "studies": [
+   {
+    "path": "studies/SETUP",
+    "id": "SETUP",
+    "kind": "confirming",
+    "stage": "ask",
+    "outcome": "no outcome yet",
+    "periods": [],
+    "waiting_on_a_person_seconds": 0,
+    "models": {
+     "before any stage": {
+      "claude-opus-5-5": 1
+     }
+    },
+    "cost": null,
+    "overclaiming": 0,
+    "checks": {
+     "acts-by-people": "pending",
+     "chain-of-custody": "pass",
+     "independent-review": "pending",
+     "lock-committed": "pending",
+     "no-failed-opening": "pending",
+     "notes-curated": "pass",
+     "opening-discipline": "pending",
+     "overclaiming-in-findings": "pending",
+     "plan-adherence": "pending"
+    }
+   }
+  ],
+  "explorations": [],
+  "totals": {
+   "by_stage": {
+    "confirming: ask": 1
+   },
+   "by_outcome": {
+    "supported": 0,
+    "refuted": 0,
+    "inconclusive": 0,
+    "run failed": 0,
+    "lead": 0,
+    "lead noted (not interesting)": 0,
+    "note": 0,
+    "method": 0,
+    "stopped": 0,
+    "no outcome yet": 1
+   },
+   "seconds_by_stage": {},
+   "waiting_on_a_person_seconds": 0,
+   "models_by_stage": {
+    "study: before any stage": {
+     "claude-opus-5-5": 1
+    }
+   },
+   "models_declared": {
+    "analysis": "claude-sonnet-5-5",
+    "coordinating": "claude-sonnet-5-5",
+    "curating": "claude-sonnet-5-5",
+    "review": "claude-opus-5-5"
+   },
+   "cost_by_stage": null,
+   "checks": {
+    "acts-by-people": {
+     "pending": 1
+    },
+    "chain-of-custody": {
+     "pass": 1
+    },
+    "independent-review": {
+     "pending": 1
+    },
+    "lock-committed": {
+     "pending": 1
+    },
+    "no-failed-opening": {
+     "pending": 1
+    },
+    "notes-curated": {
+     "pass": 1
+    },
+    "opening-discipline": {
+     "pending": 1
+    },
+    "overclaiming-in-findings": {
+     "pending": 1
+    },
+    "plan-adherence": {
+     "pending": 1
+    }
+   },
+   "overclaiming": {
+    "studies": 0,
+    "explorations": 0
+   },
+   "cost_note": "No event in these logs carries a token or cost figure: none was recorded. An agent's command takes `--cost NAME=NUMBER,...` to record what its harness reported, declared like the model and proven by nothing."
+  },
+  "timelines": []
+ }
+}
