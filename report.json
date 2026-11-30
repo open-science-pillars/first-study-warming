@@ -1,16 +1,16 @@
 {
  "schema": "science-factory/member-status/v1",
  "kind": "report",
- "made_at": "2026-11-30T01:22:02Z",
+ "made_at": "2026-11-30T01:23:48Z",
  "repository": "open-science-pillars/first-study-warming",
- "from_commit": "8614ec3788a375ba1fb436704325e1b769e882f0",
+ "from_commit": "a2fdee1e9e2ba0b4653b8ee1c944b6549732045a",
  "factory": {
   "version": "0.38.0+local.1",
   "definition_sha256": "1bc0732a9c63808474a8878504d66f4581e234838fd8a0c2ffd1c30e76b8a8cf"
  },
  "body": {
   "schema": "science-factory/report/v1",
-  "made_at": "2026-11-30T01:22:01Z",
+  "made_at": "2026-11-30T01:23:47Z",
   "workspace": "/home/runner/work/first-study-warming/first-study-warming",
   "definition": {
    "version": "0.38.0+local.1",
@@ -46,10 +46,66 @@
     }
    }
   ],
-  "explorations": [],
+  "explorations": [
+   {
+    "path": "explorations/EXPLORATION-1",
+    "id": "EXPLORATION-1",
+    "kind": "exploring",
+    "stage": "so-what",
+    "outcome": "no outcome yet",
+    "periods": [
+     {
+      "stage": "set aside and read what is known",
+      "first_event": 0,
+      "from": "2026-11-27T05:29:05Z",
+      "to": "2026-11-27T05:30:16Z",
+      "seconds": 71,
+      "so_far": false,
+      "waiting_on_a_person": false
+     },
+     {
+      "stage": "explore",
+      "first_event": 7,
+      "from": "2026-11-27T05:30:16Z",
+      "to": "2026-11-27T05:33:04Z",
+      "seconds": 168,
+      "so_far": false,
+      "waiting_on_a_person": false
+     },
+     {
+      "stage": "lead, review and so what",
+      "first_event": 22,
+      "from": "2026-11-27T05:33:04Z",
+      "to": "2026-11-30T01:23:47Z",
+      "seconds": 244243,
+      "so_far": true,
+      "waiting_on_a_person": false
+     }
+    ],
+    "waiting_on_a_person_seconds": 243276,
+    "models": {
+     "set aside and read what is known": {
+      "claude-sonnet-5-5": 7
+     },
+     "explore": {
+      "claude-sonnet-5-5": 15
+     },
+     "lead, review and so what": {
+      "claude-sonnet-5-5": 16,
+      "claude-opus-5-5": 3
+     }
+    },
+    "cost": null,
+    "overclaiming": 0,
+    "checks": {
+     "overclaiming-in-leads": "pass"
+    }
+   }
+  ],
   "totals": {
    "by_stage": {
-    "confirming: ask": 1
+    "confirming: ask": 1,
+    "exploring: so-what": 1
    },
    "by_outcome": {
     "supported": 0,
@@ -61,13 +117,27 @@
     "note": 0,
     "method": 0,
     "stopped": 0,
-    "no outcome yet": 1
+    "no outcome yet": 2
    },
-   "seconds_by_stage": {},
-   "waiting_on_a_person_seconds": 0,
+   "seconds_by_stage": {
+    "exploration: set aside and read what is known": 71,
+    "exploration: explore": 168,
+    "exploration: lead, review and so what": 244243
+   },
+   "waiting_on_a_person_seconds": 243276,
    "models_by_stage": {
     "study: before any stage": {
      "claude-opus-5-5": 1
+    },
+    "exploration: set aside and read what is known": {
+     "claude-sonnet-5-5": 7
+    },
+    "exploration: explore": {
+     "claude-sonnet-5-5": 15
+    },
+    "exploration: lead, review and so what": {
+     "claude-sonnet-5-5": 16,
+     "claude-opus-5-5": 3
     }
    },
    "models_declared": {
@@ -104,6 +174,9 @@
     },
     "plan-adherence": {
      "pending": 1
+    },
+    "overclaiming-in-leads": {
+     "pass": 1
     }
    },
    "overclaiming": {
