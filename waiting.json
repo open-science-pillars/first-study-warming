@@ -1,16 +1,16 @@
 {
  "schema": "science-factory/member-status/v1",
  "kind": "waiting",
- "made_at": "2026-11-30T03:52:36Z",
+ "made_at": "2026-11-30T04:27:59Z",
  "repository": "open-science-pillars/first-study-warming",
- "from_commit": "517e52c0622f641e8225d9612133e7d80b45e060",
+ "from_commit": "d202ffc4dc0e9b33ca683dd5ad6de71cb84fec79",
  "factory": {
   "version": "0.39.0+local.1",
   "definition_sha256": "b5007680a329499366ab2237acdeaf277ac9ce8dc1401f71533352a1b2cbe705"
  },
  "body": {
   "schema": "science-factory/waiting/v1",
-  "asked_at": "2026-11-30T03:52:36Z",
+  "asked_at": "2026-11-30T04:27:59Z",
   "standings": {
    "asked_now": true,
    "words": "asked of GitHub now, with the token in the environment"
@@ -30,16 +30,16 @@
     "tracking_issue": null,
     "items": [
      {
-      "what": "so-what-wanted",
-      "wanted": "a person's so what on the reviewed lead: is it worth confirming?",
-      "since": "2026-11-27T05:49:11Z",
+      "what": "so-what-request-not-merged",
+      "wanted": "the so what: the person reads what the agent wrote up from their words, approves and merges its pull request into `main`",
+      "since": "2026-11-30T03:49:07Z",
       "who": "people",
       "next_step": {
-       "do": "a person who knows the field reads the lead and its figures and tells the coordinating agent their answer in their own words (worth-confirming, try-instead with a direction, not-interesting with a reason, needs-an-expert with the expertise); the agent writes it up with this command, and the person approves and merges its pull request",
-       "command": "uv run tools/explore.py request-so-what --exploration explorations/EXPLORATION-1 --by agent:coordinating --model MODEL --answer ANSWER --in-words \"WHAT THE PERSON SAID\" --read-lead 84427a446da4757891e72a31c792fe274106b99db04b20b476221757d90d80a4"
+       "do": "read explorations/EXPLORATION-1/so-what-request/EVIDENCE.md (the pull request shows it): your answer and your words first, then the lead and its figures; approve and merge if it is yours. If no pull request carries it yet, the agent pushes it by the route its command printed",
+       "open": "https://github.com/open-science-pillars/first-study-warming/pulls?q=is%3Apr+EXPLORATION-1+so-what-request"
       },
       "details": {
-       "question": "so-what/QUESTION-001.md",
+       "answer": "try-instead",
        "lead": "explorations/EXPLORATION-1/lead.md",
        "lead_sha256": "84427a446da4757891e72a31c792fe274106b99db04b20b476221757d90d80a4"
       }
@@ -52,7 +52,7 @@
    "groups": 1,
    "items": 1,
    "by_what": {
-    "so-what-wanted": 1
+    "so-what-request-not-merged": 1
    }
   },
   "says": "Read from the workspace's own files and logs; nothing here is written or decided. A standing is GitHub's answer only when it was asked now, with a token; otherwise it is what git here shows, and an earlier answer in the log is not re-checked now."
