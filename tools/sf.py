@@ -1,0 +1,1514 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml", "duckdb"]
+# ///
+"""sf: the study tool. It keeps the study log and holds a study to its stages.
+
+One study is one directory: an analysis plan (analysis-plan.yaml: the
+question, the quantity estimated, which data is working data and which is
+held out, the code, and the decision rules), a study log (study-log.jsonl),
+run receipts (a run receipt is the record a run writes, with its code and
+inputs by checksum and every number it produced), notes and reviews. The
+tool only ever adds to the study log and chains each event to the one
+before it by hash, so a later edit can be detected against a commit or a
+log fingerprint posted outside the workspace (the third limit below says
+what that does not cover). This tool holds no opinion and runs no language
+model. It keeps the order of events honest.
+
+Commands, by stage. Each has one name.
+
+  Ask
+    start                 a study exists; with --request, the request it
+                          answers is bound to it by checksum. A release
+                          is bound too: its cut-off and the working data
+                          by checksum, from the exploration's start (a
+                          hand-over) or from a next-release proposal
+                          (--fresh-data, --working-data)
+    status                where the study stands, read from the definition's stages
+    close                 the study ends: answered already, a signed
+                          result, or a recorded decision not to sign
+  Plan
+    fit                   the coordinating agent's fit note at intake: how
+                          well the question suits agents, a verdict, and
+                          what it needs from a person; advice that blocks
+                          nothing
+    check-plan            the analysis plan is complete and well formed
+  Test (repeat freely; every attempt is logged)
+    test known-answers    synthetic data with the truth put in
+    test working-data     data already looked at
+    rehearse              a required rehearsal of what the opening
+                          depends on (its fetch, the form of the finding)
+    held-out-change       the coordinating step records that what the
+                          plan holds out has changed, and why; without
+                          it the tests and the lock refuse a plan whose
+                          held-out block is not the one on record
+  Check once, on fresh data (the tools call it held-out data)
+    request-lock          write the lock request into the study: an
+                          evidence summary in plain words and a manifest
+                          of checksums, once the tests have passed on
+                          exactly this plan and code and every decision
+                          rule has met its criteria. Nothing is locked
+    check-request         does a request still match the files? (the
+                          required check of the pull request)
+    lock                  the lock itself, which is a person's act. In a
+                          real study it is the merge of the pull request
+                          that carries the request, on the protected
+                          branch, recorded with --record-merge by the
+                          job that follows the merge. What that records
+                          is a merge found with git, which says nothing
+                          about people. --local-practice records a lock
+                          typed at a command line, for trying the tools
+                          out: such a study says so everywhere and never
+                          closes as a signed finding
+    verify-acts           ask the platform (over https, with a token
+                          from the environment) whether the lock and the
+                          signature are merges of approved pull requests
+                          on the protected branch, and record what it
+                          said. Only its answer makes an act `verified`;
+                          with no network or token the result is `not
+                          checked`, never a pass. Anybody can run it,
+                          at any time, also on a closed study
+    open-held-out         the access gate fetches the held-out data
+                          and runs the locked analysis, once; the
+                          opening is used up the moment it starts. It
+                          needs a lock that git finds as a merge on the
+                          protected branch, reachable from what is
+                          checked out, whose manifest matches the files;
+                          a definition that has not changed since the
+                          lock; and the platform's word, asked at the
+                          opening, that people approved that merge. In a
+                          place with no network a person may open on the
+                          merge alone (--people-not-verified REASON):
+                          that is logged, and the study is not signed
+                          until somebody verifies it. For a release it
+                          refuses working data changed since the lock,
+                          says it is waiting while the release cannot be
+                          out, and runs nothing on fresh data with a date
+                          on or before the cut-off
+    void-unread           a person voids an opening whose fetch failed
+                          and left nothing behind
+  Review, sign and learn
+    attach                the written finding joins the record; its first
+                          line says so when the lock is not verified
+    review                a review agent that did none of the study
+                          records approve or block, after the finding
+    request-signature     write the signature request into the study:
+                          the finding, the review, the outcome, and
+                          what merging would sign. Nothing is signed
+    signature             the steward signed, or declined, which finding,
+                          and where: the merge of the pull request that
+                          carries the request (--record-merge), or, for
+                          practice, typed (--local-practice)
+    note                  something missing or wrong, with evidence
+    curation-list         open notes, for the curating agent
+    resolve               a note is drafted, linked or declined
+    scorecard             the definition's checks for this study
+    contribution          who did each step, from the logs of the study
+                          and the exploration it came from: a paragraph
+                          for a paper, and what the logs cannot show
+    log-change            a change to the definition, with its prediction
+  The log
+    fingerprint           the log's fingerprint, to post outside the workspace
+    check-log             everything re-checked from the files and
+                          against posted fingerprints
+    selftest              the tool tests itself, attacks included
+
+What a command is. Every command in a plan (a test, a fetch, a rehearsal
+step) is a launcher the tool knows, then a script file, then the script's
+own arguments. The launchers are `{python}` followed directly by the
+script, and `uv run` followed by the script (a file whose name ends in
+.py, or any file after --script). The script has to exist, and the lock
+binds it and prints, for each command, which script that is. Anything the
+tool cannot take apart this way is refused by the plan check, whatever the
+program: a shell, `env`, `make`, `{python} -c`, `uv run python`. This is a
+rule about what is allowed, not a list of what is not, because a script
+named inside another program's text is a script the lock never sees.
+
+How a command runs. Like a look of the exploring tool, through
+tools/fence.py: in a scratch copy of the study that holds no study log, no
+notes and no verdicts; with an interpreter prepared before it starts
+(`uv run` does not run the launcher beside the script: uv builds a
+throwaway environment from the script's own inline dependencies, from
+wheels only, and a project file above the study is not used); under the
+kernel fence where the machine has one, so that it can read its copy, the
+folders of the files the lock binds and the system's folders, and write
+its copy and nothing else; and with a keeper that ends whatever it leaves
+running. What it wrote is brought back into the study afterwards; a change
+to a file the tool keeps fails the run. Every command of this tool refuses
+to run when a step of a plan, a look or a keeper is anywhere above it.
+
+What a command is given. Its environment is built, not inherited: a PATH
+of its interpreter's folder and the system's, a home, a temporary folder
+and a bytecode cache inside its scratch folder, the caller's language and
+time zone when they are plain names, three Python settings and a mark the
+tool makes itself, and the names its plan step lists under
+`passes_environment` (a data provider's token on a fetch). No UV_
+variable, certificate setting or folder of the caller's arrives. The
+names a step was given, never the values, are recorded in its event, with
+whether the kernel fence was applied and tried. git, which the tool also
+runs, is given a short list of its own.
+
+What "the code" means here. The code list in the plan; the script every
+command runs; every other existing file a test, fetch or rehearsal command
+names, inside the study or outside it, each word read from the study
+directory and never from where the tool was called; every file a rehearsal
+lists under `needs`; everything Python could import from the folder of one
+of those (every .py, every .pyc and extension module sitting there, and
+every package folder, all the way down), because a script imports its
+neighbours; when a command runs through `uv run`, the settings uv reads
+from the study directory and every folder above it (pyproject.toml,
+uv.toml, uv.lock, .python-version); and this file. A .venv folder in one
+of those places, whose interpreter uv runs, is recorded by the lock (its
+pyvenv.cfg and its interpreter) and the opening refuses one that appeared
+or changed since. The plan's declared outputs are left out: its
+receipts, its held-out data path, and the files a step says it writes,
+which the tool removes before a test or a rehearsal and requires absent
+before an opening. A path under one of the plan's roots that does not
+exist is recorded as missing, so the identity never changes silently with
+what is checked out. Folders named __pycache__ are not hashed: every
+command the tool runs has Python's bytecode cache pointed at a new empty
+folder, so nothing in them is ever loaded. The code is not every imported
+library and it is not the interpreter: both are stated limits.
+
+What it cannot do, in four lines; docs/WHAT-IS-ENFORCED.md sets each out.
+One: it cannot stop anybody reading public data outside the tool.
+Two: a name typed in a log proves nothing about who acted, so a real
+study's lock and signature are pull requests, and only the platform's own
+answer (`verify-acts`) makes either one `verified`.
+Three: a log rewritten from its first line checks out on its own; a
+rewrite shows only against a commit or a fingerprint posted elsewhere.
+Four: it cannot defend itself against the Python it runs in; it restarts
+itself in a clean one, and what ran before that has already run.
+
+Usage: sf.py <command> --study STUDY_DIR [...]; sf.py selftest
+"""
+import sys
+
+sys.dont_write_bytecode = True
+# The clean start, the uv configuration guard and the source-only loader, held once in tools/_start.py and run from its
+# source text before anything is imported (docs/WHAT-IS-ENFORCED.md, rows 1.19 and 1.34).
+_start = __file__.replace("\\", "/").rpartition("/")[0] + "/_start.py"
+exec(compile(open(_start, encoding="utf-8").read(), _start, "exec", dont_inherit=True), globals())
+
+import argparse  # noqa: E402
+import contextlib  # noqa: E402
+import datetime as dt  # noqa: E402
+import getpass  # noqa: E402
+import hashlib  # noqa: E402
+import json  # noqa: E402
+import math  # noqa: E402
+import operator  # noqa: E402
+import os  # noqa: E402
+import platform  # noqa: E402
+import re  # noqa: E402
+import shutil  # noqa: E402
+import subprocess  # noqa: E402
+import tempfile  # noqa: E402
+import urllib.parse  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import yaml  # noqa: E402
+import importlib.util  # noqa: E402
+
+
+fence = neighbour("fence")  # how a script the tool does not trust is run: a plan's commands here, a look in explore.py
+common = neighbour("common")  # what the tools share: checksums, the time, YAML read once a key, records, git by policy
+
+
+def fresh_tool():
+    """tools/fresh_data.py: the proposal of the fresh data, made from metadata only, and the random draw."""
+    return neighbour("fresh_data")
+
+try:
+    import fcntl
+except ImportError:  # not POSIX: appends are then unlocked, which is said here
+    fcntl = None
+
+# tests that repeat freely before the lock, and tests that open held-out data
+FREE_TESTS, HELD_OUT_TESTS = ("known-answers", "working-data"), ("held-out", "independent-site")
+TEST_NAMES = {"known-answers": "known-answer tests", "working-data": "working data"}
+OPS = {">=": operator.ge, "<=": operator.le, ">": operator.gt, "<": operator.lt, "==": operator.eq}
+ACTOR = re.compile(r"(human|agent):[A-Za-z0-9_.@/-]+")  # matched whole: a name with a line break after it is not a name
+PLATFORM_ACTOR = re.compile(r"platform:[a-z][a-z0-9.-]{1,62}")  # who records an act that was a merged pull request: the host
+PLACEHOLDER_ACTORS = ("human:you", "human:name", "human:id", "agent:name", "agent:id")
+HOST = re.compile(r"^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$")
+KEPT_PYTHON = ("PYTHONDONTWRITEBYTECODE", "PYTHONUNBUFFERED")  # the only PYTHON variables a command may run under
+IMPORTABLE = (".py", ".pyc", ".so", ".pyd")  # what Python can import from a folder: source, bytecode, extension modules
+TOOL = Path(__file__).resolve()
+REPO = TOOL.parent.parent  # the repository: tools/ holds this file, factory/ the definition, methods/ the method scripts
+FENCE = TOOL.parent / "fence.py"  # how every command of a plan is run; bound into every lock with this file
+FACTORY = REPO / "factory"  # this factory's definition: a folder rooted at factory.yaml (tools/check_factory.py validates it)
+# the statuses a log check can give; the others are built where they are decided
+INVALID = "the study log or its files do not check out"
+EXPLORATORY = "exploratory study"
+NO_FINDING = "confirmatory study, waiting for the finding to be attached"
+NO_REVIEW = "confirmatory study, waiting for the review agent"
+READY = "confirmatory study, ready for the steward's signature"
+SIGNED = "confirmatory study, signed by the steward"  # only with a lock and a signature that are both verified
+AWAITING = "confirmatory study, signature recorded, awaiting verification"  # the steward decided `signed`; the people are not verified
+PRACTICE_SIGNED = "practice study, signature typed at a command line: not a signed finding"
+DECLINED = "confirmatory study, the steward declined to sign"
+ACTS_BY_PEOPLE = ("lock.recorded", "signature.recorded")
+HARNESS_PERSON = "human:blind-test-harness"  # the one named exception: the blind test harness records its own locks
+# events an actor may have recorded and still be a review agent: reviews, notes and change records
+NOT_PART_OF_THE_WORK = ("review.verdict", "note.raised", "note.resolved", "change.recorded")
+# Paths inside a study that no plan may name as something a step writes: the tool or people write them
+PROTECTED = ("study-log.jsonl", "analysis-plan.yaml", "scorecard.json", "curation-list.json", "request.md")
+PROTECTED_FOLDERS = ("notes", "verdicts", "finding", "request", "exploration-figures", "lock-request", "signature-request")
+ACT_FOLDERS = ("lock-request", "signature-request")  # what a person's act is asked for with; written by the tool only
+
+# The criteria every decision rule must meet on the known-answer tests before the lock. The names are fields the
+# known-answers receipt reports for the rule (under power_evidence.path), each a rate between 0 and 1.
+REQUIRED_CRITERIA = {
+    "false_confirm_at_edge_max": ("at most", "how often the rule confirms when the truth sits right at the difference that matters"),
+    "false_refute_at_edge_max": ("at most", "how often the rule refutes when the truth sits right at the difference that matters"),
+    "power_to_refute_when_false": ("at least", "how often the rule refutes when the idea is false"),
+    "coverage_when_true": ("at least", "how often the interval covers the value that was put in"),
+}
+DIRECTION_OPS = {"at most": ("<=", "<"), "at least": (">=", ">")}
+
+# Every key the plan check accepts. A key outside these is refused, so a misspelled key cannot hide.
+PLAN_KEYS = ("study", "study_kind", "question", "quantity_estimated", "roots", "code", "data", "tests",
+             "rehearsals", "rules", "openings_allowed", "planned_handling", "independence", "what_this_can_show",
+             "overturn", "limitations", "scheduled_retest")
+PLAN_NEEDS = {
+    "study": "the study's id, such as STUDY-0002",
+    "question": "one question, ending in a question mark",
+    "quantity_estimated": "what is estimated, in a sentence or two",
+    "data": "a mapping with `working` and `held_out`",
+    "code": "a list of the files that make up the method",
+    "tests": "a mapping with `known-answers`, `working-data` and `held-out`",
+    "rules": "a list of decision rules",
+    "openings_allowed": "1, or a mapping such as {held-out: 1}",
+    "overturn": "what result would overturn the claim, in a sentence",
+    "independence": "how independent the comparison record is, in a sentence",
+    "limitations": "a list of what the study cannot show",
+}
+STUDY_KINDS = ("confirmatory", "system_trial")
+DATA_KEYS = ("working", "held_out")
+HELD_OUT_KEYS = ("window", "pair", "withheld_values", "path", "observation_metadata", "why_this_window", "metadata_note", "fresh_data")
+TEST_KEYS = ("command", "receipt", "fetch", "data", "window", "pair", "writes", "passes_environment", "figures")
+REHEARSAL_KEYS = ("id", "why", "steps", "receipt", "writes", "needs", "passes_environment", "figures")
+PICTURES = (".svg", ".png", ".jpg", ".jpeg")  # what a step may declare as a figure: a picture a person looks at, at the lock or the signature
+# The launchers the tool knows. A command is one of them followed by a script file, then the script's own
+# arguments; the script is what the lock binds. Nothing else is run: not a shell, not a program that takes its
+# code as text.
+UV_RUN_FLAGS = ("--script", "--quiet", "-q", "--no-project", "--isolated", "--frozen", "--locked", "--offline",
+                "--no-sync", "--no-cache")
+UV_RUN_VALUED = ("--python", "-p")  # each takes one value: a version such as 3.12, never the path of an interpreter
+UV_VERSION = re.compile(r"^[A-Za-z0-9.@<>=~!,*+-]+$")
+# What `uv run` picks up from the folder it runs in (the study directory) and from every folder above it. When
+# a plan has a `uv run` command, both kinds are held:
+#   its settings, a project and a pinned Python version (UV_READS) are part of the code identity, like any file
+#   a command names, so none can be planted, changed or removed after the lock;
+#   a virtual environment folder (UV_ENVIRONMENT), whose interpreter uv runs, is recorded by the lock, and the
+#   opening refuses one that appeared or changed since. One that was there at the lock and is gone is no
+#   problem, so a lock made beside a developer's environment still opens from a fresh clone.
+UV_READS = ("pyproject.toml", "uv.toml", "uv.lock", ".python-version", ".python-versions")
+UV_ENVIRONMENT = ".venv"
+LAUNCHERS = ("`{python}` followed by a script file, or `uv run` (with no options but "
+             + ", ".join(UV_RUN_FLAGS + UV_RUN_VALUED) + ") followed by a script file whose name ends in .py")
+# What a command the tool runs is given of the caller's environment: these names when they are set, every UV_
+# variable, the names its plan step lists under `passes_environment`, and the three PYTHON settings the tool
+# makes itself. Nothing else arrives: no token, no library path, no variable the plan did not ask for.
+PASSED_ON = ("PATH", "HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "TMPDIR", "TERM",
+             "XDG_CACHE_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_RUNTIME_DIR",
+             "XDG_CONFIG_DIRS", "XDG_DATA_DIRS")
+CERTIFICATES_AND_PROXIES = ("SSL_CERT_FILE", "SSL_CERT_DIR", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE",
+                            "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY")
+PASSED_ON += CERTIFICATES_AND_PROXIES + tuple(n.lower() for n in CERTIFICATES_AND_PROXIES)
+SET_BY_THE_TOOL = ("PYTHONDONTWRITEBYTECODE", "PYTHONNOUSERSITE", "PYTHONPYCACHEPREFIX", "SF_INSIDE_A_STEP")
+ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+# The one required criterion no rule may waive: a rule has a refutation, and this is what shows it can refute.
+NEVER_WAIVED = ("power_to_refute_when_false",)
+RULE_KEYS = ("id", "role", "statement", "supported_if", "refuted_if", "power_evidence")
+EVIDENCE_KEYS = ("path", "require", "waived")
+ROLES = ("primary", "secondary")
+
+
+class Refused(Exception):
+    pass
+
+
+now, sha_text, sha_file, sha_bytes = common.now, common.sha_text, common.sha_file, common.sha_bytes
+
+
+def dig(obj, path: str):
+    for part in path.split("."):
+        obj = obj[part]
+    return obj
+
+
+def is_num(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def holds(conds: list, receipt: dict) -> bool:
+    """Every condition holds. A missing, non-numeric or non-finite field
+    makes the whole thing false, so a refused estimate is never support."""
+    try:
+        for c in conds:
+            v = dig(receipt, c["field"])
+            if not is_num(v) or not OPS[c["op"]](float(v), float(c["value"])):
+                return False
+        return True
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def git(*args) -> subprocess.CompletedProcess | None:
+    """Run git with the short list of variables every child of the tool gets (see PASSED_ON), so no GIT_
+    variable and nothing else inherited can point it at another repository or at none. `--no-optional-locks`
+    keeps a status query from writing to the repository."""
+    try:
+        return common.git("--no-optional-locks", *args, policy="names", names=passed_names(), text=True, stdin=subprocess.DEVNULL)
+    except OSError:
+        return None
+
+
+def repository_state(folder: Path) -> dict:
+    """The commit a folder is checked out at and whether its work tree is clean."""
+    top = git("-C", str(folder), "rev-parse", "--show-toplevel") if folder.is_dir() else None
+    if top is None or top.returncode != 0:
+        return {"commit": None, "clean": None, "note": "not in a git work tree"}
+    head = git("-C", str(folder), "rev-parse", "HEAD")
+    dirty = git("-C", str(folder), "status", "--porcelain")
+    return {"repository": Path(top.stdout.strip()).name,
+            "commit": head.stdout.strip() if head and head.returncode == 0 else None,
+            "clean": (dirty.stdout.strip() == "") if dirty and dirty.returncode == 0 else None}
+
+
+def visible_python_variables() -> list:
+    return sorted(k for k, v in os.environ.items() if k.startswith("PYTHON") and k not in KEPT_PYTHON and v)
+
+
+def refuse_dirty_environment() -> None:
+    dirty = visible_python_variables()
+    if dirty:
+        raise Refused(f"{', '.join(dirty)} is set: every command of the study tool runs with a clean Python environment. "
+                      f"Unset it and run again (only {' and '.join(KEPT_PYTHON)} may stay)")
+
+
+def evidence_ok(url) -> bool:
+    """An https link with a host name in it. `https://` and `https://.../pull/N` are not links to anything."""
+    try:
+        u = urllib.parse.urlsplit(str(url or ""))
+        return u.scheme == "https" and bool(HOST.match((u.hostname or "").lower()))
+    except ValueError:
+        return False
+
+
+def as_date(v) -> dt.date | None:
+    if isinstance(v, dt.datetime):
+        return v.date()
+    if isinstance(v, dt.date):
+        return v
+    try:
+        return dt.date.fromisoformat(str(v).strip())
+    except ValueError:
+        return None
+
+
+def window_of(w) -> dict | None:
+    """A window as two ISO dates, or None when it is not one."""
+    if not isinstance(w, dict) or set(w) != {"start", "end"}:
+        return None
+    a, b = as_date(w["start"]), as_date(w["end"])
+    return {"start": a.isoformat(), "end": b.isoformat()} if a and b and a <= b else None
+
+
+# YAML keeps the last of two equal keys and says nothing. A plan must say one thing, so a repeat is refused.
+_NoDuplicateKeys = common.loader_refusing_repeats(
+    lambda key, line: Refused(f"analysis-plan.yaml gives the key `{key}` twice (the second time on line {line}); "
+                              "YAML would keep only the last one, so say it once"),
+    lambda line: Refused(f"analysis-plan.yaml uses something other than a word or a number as a key (line {line})"), deep=True)
+
+
+def load_plan_text(text: str) -> dict:
+    try:
+        plan = yaml.load(text, Loader=_NoDuplicateKeys)
+    except yaml.YAMLError as e:
+        raise Refused(f"analysis-plan.yaml does not parse: {str(e).splitlines()[0]}")
+    if not isinstance(plan, dict):
+        raise Refused("analysis-plan.yaml is not a mapping of keys (see factory/templates/analysis-plan.yaml)")
+    return plan
+
+
+MODEL = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:@/-]{1,99}$")
+NOT_A_MODEL = ("auto", "router", "inherit", "default", "none", "unknown", "model", "any")
+NO_MODEL = ("an event an agent writes names the model that wrote it: pass --model <the model's name>. The model is declared by "
+            "whoever calls the tool (a harness, or the agent itself) and nothing proves it; a person's event needs none")
+
+
+COST_KEYS = ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "total_tokens", "cost_usd")
+
+
+def parse_cost(text) -> dict | None:
+    """`--cost NAME=NUMBER,...`: what the harness reported an agent's step cost, declared by the caller like the model and
+    proven by nothing. Never required. The names are COST_KEYS; each number is zero or more."""
+    if text is None or not str(text).strip():
+        return None
+    out = {}
+    for part in str(text).split(","):
+        k, sep, v = part.strip().partition("=")
+        k = k.strip()
+        if not sep or k not in COST_KEYS or k in out:
+            raise Refused(f"--cost is NAME=NUMBER pairs separated by commas, each name once, from {', '.join(COST_KEYS)}")
+        try:
+            n = float(v)
+        except ValueError:
+            raise Refused(f"--cost: `{v.strip()}` is not a number")
+        if not math.isfinite(n) or n < 0:
+            raise Refused(f"--cost: {k} is a number of zero or more")
+        out[k] = int(n) if n.is_integer() and k != "cost_usd" else n
+    return out
+
+
+def model_problem(model) -> str | None:
+    """Why a value is not the name of a concrete model, or None."""
+    m = str(model or "")
+    if not MODEL.match(m):
+        return "it is not a model's name (letters, digits and . _ : @ / -, with no spaces)"
+    if m.casefold() in NOT_A_MODEL or m.casefold().startswith(("auto-", "auto:", "router:", "routers/")):
+        return "it is a router or a stand-in, not a concrete model"
+    return None
+
+
+def models_recorded(ev: list) -> dict:
+    """{actor: [models]} for every agent that wrote an event, in the order the models first appear. An event with
+    no model (possible only in a log written before models were recorded, or by hand) shows as `none recorded`."""
+    out = {}
+    for e in ev:
+        if str(e.get("actor", "")).startswith("agent:"):
+            m = e.get("model") or "none recorded"
+            if m not in out.setdefault(e["actor"], []):
+                out[e["actor"]].append(m)
+    return out
+
+
+_part("log")  # tools/parts/sf/log.py: the study log: the Study, its hash chain, appends under a lock, held writes, the committed log
+
+
+_part("plan")  # tools/parts/sf/plan.py: the plan check, the outputs a plan declares, and the record of what has been opened
+
+
+_part("steps")  # tools/parts/sf/steps.py: the start, a plan's steps run fenced, the tests and rehearsals, the definition's stamp
+
+
+_part("release")  # tools/parts/sf/release.py: the held-out block and every change to it; a release, its cut-off and the data as it stood
+
+
+_part("acts")  # tools/parts/sf/acts.py: the two acts by people: standings, requests, the lock's evidence, a merge recorded, verification, the opening
+
+
+_part("shared")  # tools/parts/sf/shared.py: what explore.py uses too: the fit note, the overclaiming check, the contribution statement
+
+
+def cmd_attach(study: Study, a) -> None:
+    """The drafted finding (or negative result) joins the record, by hash."""
+    ev = study.events()
+    if not any(e["kind"] == "opening.finished" for e in ev):
+        raise Refused("there is no finished opening to write a finding from")
+    if any(e["kind"] == "signature.recorded" for e in ev):
+        raise Refused("the steward has already decided on this study; nothing is attached after the signature. The "
+                      "finding the steward decided on is the one in the signature event; a different finding is a new study")
+    f = Path(a.file).resolve()
+    if not f.is_file():
+        raise Refused("the finding file does not exist")
+    lock_e = study.last("lock.recorded")
+    lock_standing = standing_of(ev, lock_e, ask_now(study, ev, lock_e, "lock", getattr(a, "factory", None)))
+    first = " ".join(next((ln for ln in f.read_text(errors="replace").splitlines() if ln.strip()), "").split())
+    for standing, words, what in ((PRACTICE, PRACTICE_WORDS, "was typed at a command line (a practice lock)"),
+                                  (MERGE_FOUND, UNVERIFIED_WORDS, "is a merge found with git whose people are not verified")):
+        if lock_standing == standing and words not in first:
+            raise Refused(f"this study's lock {what}, and its finding has to say so in its first line. Make this sentence the first "
+                          f"line of the finding, word for word, and attach again: {words}")
+    (study.d / "finding").mkdir(exist_ok=True)
+    dest = study.d / "finding" / f"{len(ev):03d}-{f.name}"
+    shutil.copyfile(f, dest)
+    c = study_contribution(study, Path(getattr(a, "factory", None) or FACTORY))
+    with dest.open("a") as out:  # the finding carries who did each step, as the logs show it when it is attached
+        out.write("\n\n## Who did what, from the logs\n\n" + c["paragraph"] + "\n\n" + c["cannot_show"] + "\n")
+    study.append(a.by, "finding.attached", {"file": f"finding/{dest.name}", "sha": sha_file(dest)})
+    said = study_overclaiming(study, Path(getattr(a, "factory", None) or FACTORY))
+    for line in flags_in_words((said or {}).get("flags") or []):
+        print(f"overclaiming check (a warning, not a refusal): {line}")
+    live = last_live_opening(ev)
+    earlier = any(e["kind"] == "review.verdict" and live and e["seq"] > live["seq"] for e in ev)
+    print(f"finding attached: finding/{dest.name}" + (" (the reviews recorded before it do not cover it: the review "
+                                                        "agent reads this finding and records a verdict again)" if earlier else ""))
+
+
+def attached_finding(ev: list):
+    """The finding in force: the last one attached since the last opening that stands."""
+    live = last_live_opening(ev)
+    found = [e for e in ev if e["kind"] == "finding.attached" and live and e["seq"] > live["seq"]]
+    return found[-1] if found else None
+
+
+def cmd_signature(study: Study, a) -> None:
+    """The steward's signature, in the study log. In a real study the signature is the merge of the pull request that
+    carries the signature request; this records that it happened, or that the steward declined, on which finding (its
+    path and checksum), and where."""
+    factory = Path(getattr(a, "factory", None) or FACTORY)
+    refuse_indirection(study, "the signature")
+    if getattr(a, "record_merge", None):
+        record_merged_act(study, a, "signature", factory)
+        return
+    if a.decision not in ("signed", "declined"):
+        raise Refused("the decision is signed or declined")
+    ev = study.events()
+    if not standing_openings(ev):
+        raise Refused("the steward decides after the held-out data has been opened; to stop a study before that, close it "
+                      "with an early exit such as `close --outcome withdrawn --cite ...`")
+    rep = check_log(study, a.anchor)
+    att = attached_finding(ev)
+    if getattr(a, "prepare", False):
+        study.check_actor(a.by)
+        if a.decision == "signed" and (rep["status"] != READY or not att):
+            raise Refused(f"a request to sign is prepared only for a study whose log check says it is ready (this one is: {rep['status']})")
+        plan = checked_plan(study)
+        manifest = manifest_now(study, plan, ev, factory, "signature")
+        manifest.update(decision=a.decision, log_head={"seq": ev[-1]["seq"], "hash": ev[-1]["hash"]}, prepared={"by": a.by, "at": now()},
+                        status_at_request=rep["status"], anchors=list(a.anchor or []),
+                        protected_branch=(acts_declared(factory).get("signature") or {}).get("protected_branch"),
+                        repository=(acts_declared(factory).get("signature") or {}).get("repository"))
+        msha, ssha = write_request(study, "signature-request", signature_summary(study, plan, ev, rep, att, a.decision), manifest)
+        study.append(a.by, "signature.requested", {"manifest_sha": msha, "summary_sha": ssha, "decision": a.decision})
+        print(f"signature request written: {study.d.name}/signature-request/EVIDENCE.md and manifest.json (manifest sha256 {msha[:16]}). "
+              "Nothing is signed. The steward's approval and merge of the pull request that carries it, on the protected branch, is "
+              "the signature")
+        return
+    need_person(a, "the steward's signature")
+    refuse_typed_act(a, "signature", factory)
+    if a.decision == "signed":
+        if rep["status"] != READY:
+            raise Refused(f"only a study whose log check says it is ready is recorded as signed (this one is: {rep['status']})")
+        if not att:
+            raise Refused("no finding is attached")
+        if sha_file(study.d / att["data"]["file"]) != att["data"]["sha"]:
+            raise Refused(f"the finding on disk ({att['data']['file']}) is not the one that was attached; the signature names "
+                          "a finding by its checksum, so restore the attached text")
+    study.append(a.by, "signature.recorded", {"decision": a.decision, "evidence": a.evidence, "route": PRACTICE,
+                                              "status_at_decision": rep["status"], "comment": a.comment,
+                                              "finding": {"file": att["data"]["file"], "sha": att["data"]["sha"]} if att else None})
+    print(f"the steward's signature: {a.decision} (practice: typed at a command line)"
+          + (f" (finding {att['data']['file']}, sha256 {att['data']['sha'][:12]})" if att else ""))
+
+
+def cmd_request_signature(study: Study, a) -> None:
+    """Write the signature request into the study: the finding, the review, the outcome under the locked rules and
+    what merging the pull request would sign. An agent may do this; it records nothing as signed."""
+    a.prepare = True
+    cmd_signature(study, a)
+
+
+def signature_summary(study: Study, plan: dict, ev: list, rep: dict, att, decision: str) -> list:
+    """The evidence summary of a signature request, in plain words: the finding, the verdict of the review, the
+    outcome the locked rules gave, and what merging the pull request would sign."""
+    lock = [e for e in ev if e["kind"] == "lock.recorded"][-1]
+    out = [f"# Signature request: {plan['study']}", "",
+           f"This is a request for the steward's decision on a finding: **{decision}**. Nothing is signed by this file. The signature "
+           "is the steward's act: approving and merging the pull request that carries this folder, on the protected branch. The "
+           "checksums are in `manifest.json` beside this file, and the required check on the pull request says whether they still "
+           "match the files.", "",
+           "## The question", "", str(plan["question"]).strip(), "",
+           "## What the opening showed", "", f"The log check says: {rep['status']}.", ""]
+    out += [f"- {t}: " + ", ".join(f"{rule} {o}" for rule, o in sorted(o_.items())) for t, o_ in sorted(rep["outcomes"].items())] or ["- no opening has a result"]
+    opened = [e for e in ev if e["kind"] == "opening.finished"]
+    figs = [{"file": f["file"], "sha256": f["sha256"], "caption": f["shows"], "by": f"the opening of {e['data']['test']} (opening {e['data']['n']})"}
+            for e in opened[-1:] for f in e["data"].get("figures") or []]
+    for f in figs:
+        if sha_file(study.d / f["file"]) != f["sha256"]:
+            raise Refused(f"the figure {f['file']} is not the picture the opening drew (its checksum differs); nothing is requested")
+    out += ["", "## The figures the opening drew: look at each one yourself", ""] + figures_in_words(figs)
+    out += ["", "## The finding that would be signed", ""]
+    if att:
+        try:
+            body = (study.d / att["data"]["file"]).read_text()
+        except OSError:
+            body = "(the attached finding could not be read)"
+        out += [f"`{att['data']['file']}`, sha256 {att['data']['sha']}:", "", "```", *body.rstrip().splitlines(), "```"]
+    else:
+        out += ["No finding is attached."]
+    said = study_overclaiming(study, FACTORY, ev)
+    if said is not None:
+        out += ["", "## Words the overclaiming check flags (a warning, never a block)", ""]
+        out += [f"- {line}" for line in flags_in_words(said["flags"])] or ["None."]
+    out += ["", "## The review", ""]
+    out += [f"- {who}: {verdict}" for who, verdict in sorted(rep["reviews"].items())] or ["- no review agent that did none of the study has recorded a verdict on this finding"]
+    for e in ev:
+        if e["kind"] == "review.verdict" and att and e["seq"] > att["seq"]:
+            with contextlib.suppress(OSError):
+                out += ["", f"The verdict file of {e['actor']} (`{e['data']['file']}`):", "", "```", *(study.d / e["data"]["file"]).read_text().rstrip().splitlines(), "```"]
+    now_ = ask_now(study, ev, lock, "lock")
+    out += ["", "## The lock this rests on", "",
+            f"Standing of the lock: **{standing_of(ev, lock, now_)}**, asked now.", "",
+            ((f"A merge on `{lock['data']['merge']['branch']}` (merge {lock['data']['merge']['commit'][:12]}). "
+              + ("The platform, asked now (" + str(now_.get("asked_now_at")) + ", " + via_words(now_) + "), confirmed the pull request and its approval by "
+                 + ", ".join(p["login"] for p in (now_.get("told") or {}).get("approved_by") or []) + "."
+                 if standing_of(ev, lock, now_) == VERIFIED else
+                 "It was found with git, which shows nothing about people, and the platform, asked now, did not confirm who approved it"
+                 + (f" ({last_checked(ev, lock)})" if last_checked(ev, lock) else "") + ". A signature on this study leaves it awaiting "
+                 "verification, not signed, until the platform confirms both acts when asked."))
+             if route_of(lock) == PULL_REQUEST
+             else "A PRACTICE LOCK, typed at a command line. This study cannot close as a signed finding."), "",
+            "## Problems and remarks from the log check", ""]
+    out += [f"- problem: {p}" for p in rep["problems"]] + [f"- {r}" for r in rep["purity"] + rep["remarks"]] or ["None."]
+    return out
+
+
+def cmd_resolve(study: Study, a) -> None:
+    """A note is never deleted: it is drafted, linked to where it already is, or declined with a reason (tools/parts/sf/shared.py)."""
+    resolve_note(study, study.events(), a, study.append, "study")
+    print(f"{a.note}: {a.disposition}")
+
+
+EARLY_EXITS = ("answered-by-existing-knowledge", "outside-a-signed-domain", "dead-end", "withdrawn")
+LATE_EXITS = {"finding-signed": "signed", "negative-result-signed": "signed", "system-trial-accepted": "signed",
+              "not-signed": "declined", "system-trial-declined": "declined", "practice-ended": None,
+              "awaiting-verification": "signed"}  # the steward signed and the people are not verified: the study ends, not as a signed finding
+SIGNED_FINDINGS = ("finding-signed", "negative-result-signed")  # never the close of a study whose lock or signature was typed
+TRIAL_EXITS = ("system-trial-accepted", "system-trial-declined")
+
+
+def cmd_close(study: Study, a) -> None:
+    ev = study.events()
+    if a.outcome in EARLY_EXITS:
+        if any(e["kind"] == "opening.started" for e in ev):
+            raise Refused("the held-out data has been opened; this study ends in a result, not an early exit")
+        if not a.cite:
+            raise Refused("an early exit cites what resolved the question (--cite: the finding, domain or dead-end)")
+    elif a.outcome in LATE_EXITS:
+        sig = study.last("signature.recorded")
+        if not sig or (LATE_EXITS[a.outcome] and sig["data"]["decision"] != LATE_EXITS[a.outcome]):
+            raise Refused(f"`{a.outcome}` needs the steward's signature recorded" + (f" as {LATE_EXITS[a.outcome]}" if LATE_EXITS[a.outcome] else ""))
+        try:
+            trial = is_system_trial(study.plan())
+        except Refused:
+            trial = None
+        if trial is not None and trial != (a.outcome in TRIAL_EXITS):
+            raise Refused(f"`{a.outcome}` does not fit this study: a system trial closes as {' or '.join(TRIAL_EXITS)}, and "
+                          "only a system trial does")
+        if a.outcome in SIGNED_FINDINGS:  # a signed finding rests on two acts by people that were merged pull requests
+            lock = study.last("lock.recorded")
+            typed = [what for what, e in (("lock", lock), ("signature", sig)) if route_of(e) != PULL_REQUEST]
+            if typed:
+                raise Refused(f"`{a.outcome}` is refused: this study's {' and '.join(typed)} was typed at a command line (practice), "
+                              "and a study closes as a signed finding only when its lock and its signature were pull requests merged "
+                              "on the protected branch. A practice study closes as `practice-ended`")
+            for what, e, folder in (("lock", lock, "lock-request"), ("signature", sig, "signature-request")):
+                problems, _found = merge_problems(study, e["data"].get("merge") or {}, folder)
+                if problems:
+                    raise Refused(f"`{a.outcome}` is refused: the {what}'s merge does not check out: " + "; ".join(problems[:4]))
+            asked = live_acts(study, ev, getattr(a, "factory", None))
+            unverified = [what for what, e in (("lock", lock), ("signature", sig)) if standing_of(ev, e, live_for(asked, e)) != VERIFIED]
+            if unverified:
+                raise Refused(f"`{a.outcome}` is refused: this study's {' and '.join(unverified)} stands as `{MERGE_FOUND}`. A merge found "
+                              "with git on one machine says nothing about people, so the study is awaiting verification, not signed. "
+                              "`sf.py verify-acts` asks the platform; a study that cannot be verified closes as `awaiting-verification`")
+        if a.outcome == "awaiting-verification":
+            if not check_log(study, getattr(a, "anchor", None))["status"].startswith(AWAITING):
+                raise Refused("`awaiting-verification` closes a study whose signature is recorded as signed and whose lock or signature is "
+                              "not verified; this one's log check says: " + check_log(study, getattr(a, "anchor", None))["status"])
+        if a.outcome == "practice-ended":
+            if not any(route_of(e) == PRACTICE for e in ev if e["kind"] in ACTS_BY_PEOPLE):
+                raise Refused("`practice-ended` closes a practice study (one whose lock or signature was typed at a command line); "
+                              "this one's were merged pull requests")
+        # a signed outcome, in practice too, is recorded only on a study that still checks out
+        if LATE_EXITS[a.outcome] == "signed" or (a.outcome == "practice-ended" and sig["data"]["decision"] == "signed"):
+            rep = check_log(study, getattr(a, "anchor", None))
+            want = AWAITING if a.outcome == "awaiting-verification" else SIGNED if a.outcome in SIGNED_FINDINGS else PRACTICE_SIGNED
+            if rep["status"] != want and not (a.outcome == "system-trial-accepted" and rep["status"] == SIGNED):
+                raise Refused(f"`{a.outcome}` needs a study whose log check still says it is signed; this one says: "
+                              f"{rep['status']}" + ("".join("; " + x for x in rep["problems"][:3])))
+        if a.outcome == "system-trial-accepted":
+            verdict = study.last("trial.verdict")
+            live = last_live_opening(ev)
+            if not verdict:
+                raise Refused("`system-trial-accepted` needs the sealed answer revealed and its verdict in the study log: run "
+                              "`system_trial.py verdict --study ... --by ...` after the steward has decided")
+            if verdict["data"].get("verdict") != "right" or (live and verdict["data"].get("data_sha") != live["data"].get("data_sha")):
+                raise Refused(f"the system trial's verdict is `{verdict['data'].get('verdict')}`, not `right`: a trial is accepted "
+                              "only when the factory was right. Record the steward's decision as declined and close as "
+                              "system-trial-declined; a new trial is a new study")
+    else:
+        raise Refused(f"the outcome is one of {EARLY_EXITS + tuple(LATE_EXITS)}")
+    study.append(a.by, "study.closed", {"outcome": a.outcome, "cite": a.cite, "comment": a.comment})
+    print(f"closed: {a.outcome}")
+
+
+def stage_checks(study: Study) -> tuple:
+    """What is true of this study, by name, and for what is not yet true,
+    why. The procedure's stages say which of these finish them; nothing
+    else decides where a study is."""
+    ev = study.events()
+    why = {}
+    try:
+        plan = checked_plan(study)
+    except Refused as r:
+        plan = None
+        why["plan-complete"] = str(r)
+    opened = bool(standing_openings(ev))
+    psha, code = (study.plan_sha(), study.code_hashes(plan)) if plan else (None, None)
+
+    def passed(name: str, kind: str, **match) -> bool:
+        e = study.last(kind, **match)
+        if not e:
+            reason = "not run yet"
+        elif e["data"]["exit"] != 0:
+            reason = "its last run did not pass"
+        elif e["data"]["plan_sha"] != psha:
+            reason = "it passed on a different analysis plan than the one on disk now: run it again"
+        elif not same_code(e["data"]["code"], code, tool_too=not opened):
+            diff = code_difference(e["data"]["code"], code) or ["the study tool itself"]
+            reason = ("it passed on code that is not what is checked out now (" + "; ".join(diff[:4])
+                      + ("; and more" if len(diff) > 4 else "") + "): run it again")
+        else:
+            return True
+        why.setdefault(name, []).append(f"{TEST_NAMES.get(match.get('test'), match.get('test') or 'rehearsal ' + str(match.get('id')))}: {reason}")
+        return False
+
+    lock = study.last("lock.recorded")
+    live_last = last_live_opening(ev)
+    voids = {(e["data"]["test"], e["data"]["n"]) for e in ev if e["kind"] == "opening.voided"}
+    live = [e for e in ev if e["kind"] == "opening.finished" and (e["data"]["test"], e["data"].get("n")) not in voids]
+    doers = involved(ev)
+    raised = {e["data"]["id"] for e in ev if e["kind"] == "note.raised"}
+    resolved = {e["data"]["id"] for e in ev if e["kind"] == "note.resolved"}
+    att = attached_finding(ev)
+    last_opening = standing_openings(ev)[-1]["seq"] if opened else None
+    tests_pass = bool(plan) and all([passed("tests-pass", "test.run", test=t) for t in FREE_TESTS])
+    rehearsals_pass = bool(plan) and all([passed("rehearsals-pass", "rehearsal.run", id=r["id"]) for r in plan.get("rehearsals") or []])
+    truth = {
+        "started": any(e["kind"] == "study.started" for e in ev),
+        "plan-complete": plan is not None,
+        "tests-pass": tests_pass,
+        "rehearsals-pass": rehearsals_pass,
+        "locked": bool(plan and lock and lock["data"]["plan_sha"] == psha
+                       and same_code(lock["data"]["code"], code, tool_too=not opened)),
+        "openings-complete": bool(plan and live) and all(any(c["data"]["test"] == t for c in live)
+                                                         for t in HELD_OUT_TESTS if t in plan["tests"]),
+        "finding-attached": att is not None,
+        # a verdict counts only when it follows the finding it is about
+        "reviewed": att is not None and any(e["kind"] == "review.verdict" and e["seq"] > att["seq"]
+                                            and e["actor"].casefold() not in doers for e in ev),
+        "steward-decided": last_opening is not None and any(e["kind"] == "signature.recorded" and e["seq"] > last_opening for e in ev),
+        "notes-resolved": raised <= resolved,
+        "closed": any(e["kind"] == "study.closed" for e in ev),
+    }
+    if live_last is not None and att is not None and not truth["reviewed"]:
+        why["reviewed"] = "no review agent has recorded a verdict since the finding was attached"
+    return truth, why
+
+
+def stage_of(study: Study, factory: Path) -> dict:
+    stamp = definition_stamp(Path(factory), study.last("lock.recorded"))
+    stages = definition_of(Path(factory))["procedure"].get("stages")
+    if not isinstance(stages, list) or not stages:
+        raise Refused("the definition's factory.yaml has no procedure.stages")
+    truth, why = stage_checks(study)
+    closed = study.last("study.closed")
+    done, here = [], None
+    for st in stages:
+        names = st.get("done_when") or []
+        unknown = [n for n in names if n not in truth]
+        if unknown or not names:
+            raise Refused(f"stage {st.get('id')}: done_when names nothing this study tool can check ({unknown or 'empty'})")
+        if all(truth[n] for n in names) and here is None:
+            done.append(st["id"])
+        elif here is None:
+            needs = [n for n in names if not truth[n]]
+            here = {"stage": st["id"], "who": st.get("done_by") or "people", "does": st.get("does"), "still_needs": needs}
+            if any(n in why for n in needs):
+                here["why"] = {n: why[n] for n in needs if n in why}
+    if closed:
+        here = {"stage": "closed", "outcome": closed["data"]["outcome"], "cite": closed["data"].get("cite")}
+    live = live_acts(study, None, factory)
+    return {"study": study.d.name, "definition": stamp, "models": models_report(study.events(), stamp), "acts": acts_report(study, live),
+            "awaiting_verification": [act for act, st in standings(study.events(), live).items() if st == MERGE_FOUND],
+            "done": done, **(here or {"stage": "complete"}), "fit": " ".join(fit_in_words(study.last("fit.noted"))[:2]),
+            "open_notes": sorted(e["data"]["id"] for e in open_notes(study.events()))}
+
+
+def acts_report(study: Study, live: dict | None = None) -> dict:
+    """How this study's two acts by people stand, for `status`, the scorecard and anyone reading either. Each has
+    one of three standings: `practice` (typed at a command line), `merge found, people not verified` (git here
+    shows a merge; nothing shows people) or `verified` (the platform, asked now, confirmed the pull request and who
+    approved it). What an earlier verification said is shown as that, with its time, and decides nothing."""
+    out = {}
+    ev = study.events()
+    live = live_acts(study, ev) if live is None else live
+    for name, kind in (("lock", "lock.recorded"), ("signature", "signature.recorded")):
+        e = study.last(kind)
+        if not e:
+            asked = study.last(f"{name}.requested")
+            out[name] = "requested, not made: the request waits for a pull request to be approved and merged" if asked else "not made"
+        elif route_of(e) == PULL_REQUEST:
+            m = e["data"]["merge"]
+            now_ = live_for(live, e)
+            st, tries = standing_of(ev, e, now_), verifications_of(ev, e)
+            out[name] = {"route": PULL_REQUEST, "standing": st, "merge_commit": m["commit"], "branch": m["branch"], "merge_method": m.get("method"),
+                         "pull_request": m.get("url") or m.get("pull_request"),
+                         "asked_now": ({"at": now_.get("asked_now_at"), "result": now_.get("result"), "how": via_words(now_),
+                                        "problems": (now_.get("problems") or [])[:3],
+                                        **({"BY A STAND-IN FOR THE PLATFORM": "a self-test's recorded answers, not the platform"}
+                                           if now_.get("stand_in_for_the_platform") else {})} if now_ else "not asked")}
+            if st == VERIFIED:
+                told = now_.get("told") or {}
+                out[name].update({"approved_by": [p["login"] for p in told.get("approved_by") or []],
+                                  "author": (told.get("pull_request") or {}).get("author"), "merged_by": (told.get("pull_request") or {}).get("merged_by"),
+                                  "pull_request": (told.get("pull_request") or {}).get("url") or out[name]["pull_request"],
+                                  "verified": {"asked_now_at": now_.get("asked_now_at"), "platform_asked": now_.get("api"),
+                                               "repository": now_.get("repository"), "rules_not_shown": told.get("not_shown") or [],
+                                               "how": via_words(now_), "host": (now_.get("via") or {}).get("host"),
+                                               "proxy": (now_.get("via") or {}).get("proxy"), "certificates": (now_.get("via") or {}).get("certificates"),
+                                               **({"BY A STAND-IN FOR THE PLATFORM": "a self-test's recorded answers, not the platform"}
+                                                  if now_.get("stand_in_for_the_platform") else {})},
+                                  "note": "VERIFIED: the platform, asked now, said this commit is the merge of a pull request into the protected "
+                                          "branch, approved on the request as merged by the accounts named here. Whether they are the right "
+                                          "people is for whoever reads the names"})
+            else:
+                note = last_checked(ev, e)
+                out[name].update({"names_handed_to_the_tool": {"approved": m["people"]["approved"], "author": m["people"]["author"]},
+                                  "last_verification": ({"at": tries[-1]["at"], "result": tries[-1]["data"].get("result"),
+                                                         "problems": (tries[-1]["data"].get("problems") or [])[:3]} if tries else "never tried"),
+                                  **({"last_checked": note} if note else {}),
+                                  "note": "MERGE FOUND, PEOPLE NOT VERIFIED: git here shows a merge of the request on a branch with the "
+                                          "protected branch's name, which a clone can make by itself, and the platform, asked now, did not "
+                                          "confirm it (no token, no network, or an answer that does not bear it out). The names are from a file "
+                                          "handed to the tool and prove nothing. A study with such an act is not signed; `sf.py verify-acts` asks the platform"})
+        else:
+            out[name] = {"route": PRACTICE, "standing": PRACTICE, "typed_by": e["actor"],
+                         "note": "PRACTICE: typed at a command line, with no approval the platform recorded. This study cannot close as a signed finding"}
+    if any(isinstance(v, dict) and v["route"] == PRACTICE for v in out.values()):
+        out["practice"] = True
+    out["standings"] = ("each act has one of three standings: " + "; ".join(STANDINGS) + ". `verified` is the platform's answer asked "
+                        "now; with no token or no network an act from a merge is at most `" + MERGE_FOUND + "`")
+    return out
+
+
+def cmd_status(study: Study, a) -> None:
+    if getattr(a, "finding", False):
+        return cmd_show_finding(study, a)  # what `show-finding` printed, before it became this option
+    print(json.dumps(stage_of(study, Path(a.factory)), indent=1))
+
+
+def cmd_fingerprint(study: Study, a) -> None:
+    ev = study.events()
+    if not ev:
+        raise Refused("the study log is empty")
+    print(f"{ev[-1]['seq']}:{ev[-1]['hash']}")
+
+
+def record_sha(rec: dict) -> str:
+    return hashlib.sha256(json.dumps(rec, sort_keys=True).encode()).hexdigest()
+
+
+def change_log_problems(study: Study, ev: list, change_log: Path) -> list:
+    """Each `change.recorded` event names its record in the change log by checksum; check them against the file."""
+    try:
+        records = [json.loads(ln) for ln in Path(change_log).read_text().splitlines() if ln.strip()]
+    except (OSError, ValueError):
+        return [f"the change log {change_log} is missing or has a line that is not JSON"]
+    have = {record_sha(r) for r in records if isinstance(r, dict)}
+    p = []
+    for e in ev:
+        if e["kind"] == "change.recorded" and e["data"].get("record_sha") not in have:
+            p.append(f"the change log does not hold the record that event {e['seq']} recorded (the record was changed or removed)")
+    mine = {e["seq"]: e for e in ev if e["kind"] == "change.recorded"}
+    for r in records:
+        ctx = r.get("context") if isinstance(r, dict) and isinstance(r.get("context"), dict) else {}
+        if ctx.get("evidence_study") == study.d.name:
+            e = mine.get(r.get("log_event"))
+            if not e or e["data"].get("record_sha") != record_sha(r):
+                p.append(f"the change log holds a record that says this study recorded it (event {r.get('log_event')}), "
+                         "and this study log has no such event")
+    return p
+
+
+def check_log(study: Study, posted: list | None = None, change_log=None, live: dict | None = None, factory=None) -> dict:
+    """The log check: the chain, the files the log names, the locked plan
+    and code, the record of what has been opened, the outcome the locked
+    rules give on the receipt, the fingerprints posted outside the
+    workspace, and how the two acts stand on the platform's answer asked
+    now (`live`, asked here when not given)."""
+    problems, purity, remarks = [], [], []
+    try:
+        ev = study.events()
+        problems += study._chain(ev)
+        unnamed = [e["seq"] for e in ev if str(e["actor"]).startswith("agent:") and not e.get("model")]
+        if unnamed:
+            problems.append(f"{len(unnamed)} event(s) written by an agent name no model (the first is event {unnamed[0]}): every "
+                            "event an agent writes records the model that wrote it")
+    except Refused as r:
+        ev, problems = [], [str(r)]
+    asked = live_acts(study, ev, factory) if live is None else live
+    locks = [e for e in ev if e["kind"] == "lock.recorded"]
+    started = [e for e in ev if e["kind"] == "opening.started"]
+    finished = [e for e in ev if e["kind"] == "opening.finished"]
+    voids = {(e["data"]["test"], e["data"]["n"]) for e in ev if e["kind"] == "opening.voided"}
+    live = [c for c in finished if (c["data"]["test"], c["data"].get("n")) not in voids]
+    standing = [op for op in started if (op["data"]["test"], op["data"]["n"]) not in voids]
+    unfinished = [op for op in standing if not any(c["data"]["test"] == op["data"]["test"] and c["data"].get("n") == op["data"]["n"]
+                                                   for c in finished)]
+    closed = next((e for e in reversed(ev) if e["kind"] == "study.closed"), None)
+    plan = None
+    if study.plan_path.is_file():
+        try:
+            plan = study.plan()
+            bad = check_plan(plan, study)
+            if bad:
+                problems.append("the analysis plan on disk is not well formed: " + bad[0]
+                                + (f" (and {len(bad) - 1} more; run check-plan)" if len(bad) > 1 else ""))
+                plan = None
+        except Refused as r:
+            plan = None
+            problems.append(str(r))
+    elif locks:
+        # once people have locked, a plan that is missing or unreadable is a problem: nothing is skipped for want of it
+        problems.append("the study log holds a lock and the analysis plan (analysis-plan.yaml) is missing: restore the locked "
+                        "plan, because nothing can be checked against the lock without it")
+    for mark in posted or []:
+        seq, _, h = str(mark).partition(":")
+        if not seq.isdigit() or int(seq) >= len(ev) or ev[int(seq)]["hash"] != h:
+            problems.append(f"the study log does not contain the posted fingerprint {str(mark)[:20]} (rewritten or cut short)")
+    covered = {int(str(x).partition(":")[0]) for x in posted or [] if str(x).partition(":")[0].isdigit()}
+    in_git, committed = study.committed_log()
+    if committed is not None and not (study.log.read_text() if study.log.exists() else "").startswith(committed):
+        problems.append("the study log is not a continuation of the committed study log (rewritten or cut short)")
+    if not in_git:
+        remarks.append("not in a git work tree: only posted fingerprints guard against a rewritten study log here")
+    else:
+        problems += log_history_problems(study)
+    for e in ev:
+        if e["kind"] == "act.verification":
+            of = e["data"].get("of") or {}
+            if not (isinstance(of.get("seq"), int) and of["seq"] < e["seq"] and ev[of["seq"]]["hash"] == of.get("hash")
+                    and ev[of["seq"]]["kind"] in ACTS_BY_PEOPLE and e["data"].get("result") in (VERIFIED, REFUTED, NOT_CHECKED)):
+                problems.append(f"the verification at event {e['seq']} names no lock or signature of this log")
+    for e in ev:
+        if e["kind"] in ("lock.recorded", "signature.recorded", "opening.voided"):
+            if not is_act_by_people(e):
+                problems.append(f"{e['kind']} at event {e['seq']} was not recorded by a person with evidence")
+            elif e["data"].get("route") == PULL_REQUEST:
+                bad, found = merge_problems(study, e["data"]["merge"], "lock-request" if e["kind"] == "lock.recorded" else "signature-request")
+                if not bad and found["sha"] != e["data"]["merge"].get("manifest_sha"):
+                    bad = ["the manifest in the merge commit is not the one the log recorded"]
+                pinned = (found or {}).get("manifest", {}).get("log_head") if found else None
+                if not bad and isinstance(pinned, dict) and str(pinned.get("seq")).isdigit() and (
+                        int(pinned["seq"]) >= len(ev) or ev[int(pinned["seq"])]["hash"] != pinned.get("hash")):
+                    bad = [f"the merged request pins event {pinned['seq']} of the study log with a checksum this log does not have there: "
+                           "the log was rewritten before the act"]
+                problems += [f"{e['kind']} at event {e['seq']}: {b}" for b in bad]
+                now_ = live_for(asked, e)
+                if standing_of(ev, e, now_) != VERIFIED:
+                    tried, note = verifications_of(ev, e), last_checked(ev, e)
+                    remarks.append(f"{e['kind']} at event {e['seq']} stands as `{MERGE_FOUND}`: git shows the merge and nothing about "
+                                   "people" + (f"; asked now, the platform's answer was `{now_['result']}`"
+                                               + ("".join("; " + p for p in (now_.get("problems") or [])[:2])) if now_ else "")
+                                   + (f" ({note})" if note else "" if tried else " (never verified: run `sf.py verify-acts`)"))
+            elif e["kind"] != "opening.voided":
+                remarks.append(f"{e['kind']} at event {e['seq']} was typed at a command line by {e['actor']} (practice): this study "
+                               "cannot close as a signed finding")
+            if e["kind"] == "opening.voided":
+                remarks.append(f"{e['data']['test']} opening {e['data']['n']} was voided by {e['actor']}: {e['data'].get('reason')}")
+    start = next((e for e in ev if e["kind"] == "study.started"), None)
+    if not locks:
+        remarks.append("not locked: no lock yet")
+        req = request_of(ev)
+        if req and sha_file(study.d / req["file"]) != req["sha"]:
+            remarks.append(f"the request ({req['file']}) changed since the study started; the lock binds whatever it says then")
+    else:
+        lock = locks[-1]
+        if study.plan_path.is_file() and study.plan_sha() != lock["data"]["plan_sha"]:
+            problems.append("the analysis plan on disk is not the locked plan")
+        if plan:
+            here = study.code_hashes(plan)
+            diff = code_difference(lock["data"]["code"], here)
+            tool_then, tool_now = lock["data"]["code"].get("(the study tool)"), here.get("(the study tool)")
+            if diff:
+                problems.append("the code on disk is not the locked code: " + "; ".join(diff[:6]) + ("; and more" if len(diff) > 6 else ""))
+            elif tool_then != tool_now and not standing:
+                problems.append(f"the code on disk is not the locked code: the study tool itself changed since the lock (locked "
+                                f"sha256 {tool_then}, on disk sha256 {tool_now}); open with the locked tool, or lock again")
+            elif tool_then != tool_now:
+                remarks.append(f"the study tool on disk (sha256 {tool_now}) is not the one the lock recorded (sha256 {tool_then}); "
+                               "the opening ran with the locked tool, and this check was made by the one on disk")
+        req = lock["data"].get("request")
+        if req and sha_file(study.d / req["file"]) != req["sha"]:
+            problems.append(f"the request ({req['file']}) changed after the lock, or is missing: the lock binds the request with the plan")
+        first_lock = locks[0]["seq"]
+        for op in started:
+            if op["seq"] < first_lock:
+                problems.append("an opening started before any lock")
+            l_before = [g for g in locks if g["seq"] < op["seq"]]
+            if l_before and (op["data"]["plan_sha"] != l_before[-1]["data"]["plan_sha"]
+                             or op["data"]["code"] != l_before[-1]["data"]["code"]):
+                problems.append("an opening ran on a plan or code that was not the locked pair")
+        if any(g["data"].get("after_opening") for g in locks) or (started and locks[-1]["seq"] > started[0]["seq"]):
+            purity.append("the plan was locked again after an opening")
+    if start and plan and " ".join(str(start["data"].get("question")).split()) != " ".join(str(plan["question"]).split()):
+        remarks.append("the question the study was started with and the question in the plan are worded differently; "
+                       "the plan's is the one that is locked")
+    no_commit = 0
+    for op in started:
+        drawn = op["data"].get("random_draw") or {}
+        if drawn:
+            remarks.append(f"the {op['data']['test']} opening drew the random set aside ({', '.join(map(str, drawn.get('members') or []))}) from "
+                           f"{drawn.get('from')}" + (f": {drawn.get('practice')}" if drawn.get("could_be_chosen") else ""))
+        if op["data"].get("earlier_openings_of_this_window"):
+            purity.append("this pair and window were already opened by "
+                          + ", ".join(sorted({str(x.get("dir")) for x in op["data"]["earlier_openings_of_this_window"]})))
+        if not op["data"].get("lock_committed"):
+            l_before = [g for g in locks if g["seq"] < op["seq"]]
+            if l_before and l_before[-1]["actor"] == HARNESS_PERSON:
+                remarks.append(f"the lock was not in a commit when the {op['data']['test']} opening started; it was recorded by the "
+                               "blind test harness, which works in throwaway directories (the one named exception)")
+            else:
+                no_commit += 1
+                remarks.append(f"the lock was not in a commit when the {op['data']['test']} opening started (event {op['seq']}): "
+                               "outside a git work tree nothing but a posted fingerprint shows that the lock came first")
+    problems += record_problems(study, ev)
+    for e in ev:
+        if e["kind"] == "finding.attached" and sha_file(study.d / e["data"]["file"]) != e["data"]["sha"]:
+            problems.append(f"the attached finding {e['data']['file']} changed after it was attached, or is missing")
+    for t in HELD_OUT_TESTS:
+        n = sum(1 for op in standing if op["data"]["test"] == t)
+        if n > study.allowed(plan, t):
+            problems.append(f"{t}: {n} openings against {study.allowed(plan, t)} allowed")
+    pending = [t for t in HELD_OUT_TESTS if plan and t in plan["tests"] and not any(op["data"]["test"] == t for op in standing)]
+    last_by_test = {c["data"]["test"]: c for c in live}
+    locked_plan = bool(plan and locks and study.plan_sha() == locks[-1]["data"]["plan_sha"])
+    for t, c in last_by_test.items():
+        rel = c["data"].get("receipt") or (((plan or {}).get("tests") or {}).get(t) or {}).get("receipt")
+        rpath = study.path(rel) if rel else None
+        same_receipt = rpath is not None and sha_file(rpath) == c["data"]["receipt_sha"]
+        if not same_receipt:
+            problems.append(f"the {t} receipt on disk is not the one the opening wrote")
+        dpath = study.path(c["data"]["data"])
+        same_data = not c["data"].get("data_sha") or sha_file(dpath) == c["data"]["data_sha"]
+        if not same_data:
+            problems.append(f"the {t} data on disk is not what the opening read")
+        for rel, was in (c["data"].get("wrote") or {}).items():  # the other files the plan said the opening writes
+            if sha_file(study.path(rel)) != was:
+                problems.append(f"`{rel}`, which the {t} opening wrote, changed after the opening or is missing")
+        if locked_plan and same_receipt and same_data:
+            again, _ = judge(plan, rpath, dpath, c["data"].get("exit"))
+            if again != c["data"]["outcomes"]:  # the log is not taken at its word: the locked rules are applied again
+                problems.append(f"the {t} receipt on disk gives {again} under the locked rules, and the study log says "
+                                f"{c['data']['outcomes']}")
+    if plan and early_data(study, plan, ev):
+        problems.append("held-out data is present with no opening in the study log")
+    for op in unfinished:
+        remarks.append(f"the {op['data']['test']} opening (event {op['seq']}) was started and not finished: it is used up, "
+                       "and it cannot be voided because nothing says what it read")
+    for e in ev:
+        if e["kind"] == "note.raised":
+            fp = study.d / "notes" / f"{e['data']['id']}.json"
+            if sha_file(fp) != e["data"]["sha"]:
+                remarks.append(f"{e['data']['id']} was edited or removed after it was raised"
+                               + (" (the study log keeps its words)" if e["data"].get("text") is not None else ""))
+        if e["kind"] == "review.verdict" and sha_file(study.d / e["data"]["file"]) != e["data"]["sha"]:
+            problems.append("a review verdict file was edited after it was recorded")
+    if change_log:
+        problems += change_log_problems(study, ev, Path(change_log))
+    elif any(e["kind"] == "change.recorded" for e in ev):
+        remarks.append("this study recorded changes to the definition; pass --change-log to check them against the change log")
+    outcomes = {c["data"]["test"]: c["data"]["outcomes"] for c in live}
+    failed = [t for t, o in outcomes.items() if "run-failed" in o.values()]
+    failed += [op["data"]["test"] for op in unfinished if op["data"]["test"] not in failed]
+    doers = involved(ev)
+    att = attached_finding(ev)
+    verdicts = {}  # each independent review agent's latest word on the finding in force
+    if att:
+        for e in ev:
+            if e["kind"] == "review.verdict" and e["seq"] > att["seq"] and e["actor"].casefold() not in doers:
+                verdicts[e["actor"]] = e["data"]["verdict"]
+    sig = None
+    if standing:
+        sig = next((e for e in reversed(ev) if e["kind"] == "signature.recorded" and e["seq"] > standing[-1]["seq"]), None)
+    ending = f"; closed as {closed['data']['outcome']}" if closed else ""
+    if problems:
+        status = INVALID
+    elif not locks or not standing:
+        status = f"closed before any opening ({closed['data']['outcome']})" if closed else "in progress"
+    elif purity:
+        status = EXPLORATORY
+    elif sig and sig["data"]["decision"] == "signed":
+        acts = (standing_of(ev, locks[-1], live_for(asked, locks[-1])), standing_of(ev, sig, live_for(asked, sig)))
+        status = (PRACTICE_SIGNED if PRACTICE in acts else SIGNED if acts == (VERIFIED, VERIFIED) else AWAITING) + ending
+    elif sig:
+        status = DECLINED + ending
+    elif failed:
+        status = f"confirmatory study, held-out data opened without a result ({', '.join(failed)})"
+    elif pending:
+        status = f"confirmatory study, a planned opening remains ({', '.join(pending)})"
+    elif not att:
+        status = NO_FINDING
+    elif not verdicts:
+        status = NO_REVIEW
+    elif "block" in verdicts.values():
+        status = "confirmatory study, blocked by review"
+    elif not ({locks[-1]["seq"]} | {c["seq"] for c in live}) <= covered:
+        status = "confirmatory study, log fingerprints missing (pass --anchor for the lock and for each finished opening)"
+    else:
+        status = READY
+    return {"study": study.d.name, "status": status, "problems": problems, "purity": purity,
+            "remarks": remarks, "outcomes": outcomes, "reviews": verdicts,
+            "finding": att["data"]["file"] if att else None,
+            "acts": standings(ev, asked), "finding_first_line": finding_line(ev, status, asked) if att else None,
+            "acts_asked_now": {k: {"result": v.get("result"), "how": via_words(v), "at": v.get("asked_now_at")} for k, v in asked.items() if v},
+            "signature": sig["data"]["decision"] if sig else None,
+            "closed": closed["data"]["outcome"] if closed else None,
+            "openings_without_a_committed_lock": no_commit,
+            "posted_fingerprints_checked": len(posted or []),
+            "log_fingerprint": f"{ev[-1]['seq']}:{ev[-1]['hash']}" if ev else None, "events": len(ev)}
+
+
+def cmd_check_log(study: Study, a) -> None:
+    rep = check_log(study, a.anchor, getattr(a, "change_log", None))
+    print(json.dumps(rep, indent=1))
+    if rep["status"] == INVALID:
+        raise Refused("the log check failed")
+
+
+def cmd_scorecard(study: Study, a) -> None:
+    ev = study.events()
+    runs = [e for e in ev if e["kind"] == "test.run"]
+    by_test = {}
+    for e in runs:
+        t = by_test.setdefault(e["data"]["test"], {"attempts": 0, "failures": 0})
+        t["attempts"] += 1
+        t["failures"] += e["data"]["exit"] != 0
+    t0 = dt.datetime.fromisoformat(ev[0]["at"].rstrip("Z")) if ev else None
+    t1 = dt.datetime.fromisoformat(ev[-1]["at"].rstrip("Z")) if ev else None
+    try:
+        planned = [t for t in HELD_OUT_TESTS if t in (study.plan().get("tests") or {})]
+    except (Refused, AttributeError):
+        planned = None  # no readable plan: the scorecard says so and does not guess
+    rep = check_log(study, a.anchor)
+    status = rep["status"]
+    card = {"study": study.d.name, "status": status, "acts": acts_report(study),
+            "definition": definition_stamp(Path(a.factory), study.last("lock.recorded")),
+            "models": models_report(ev, definition_stamp(Path(a.factory), study.last("lock.recorded"))),
+            "finished": status.startswith(("confirmatory study", "practice study")) or status == EXPLORATORY,
+            "closed": rep["closed"],
+            "elapsed_seconds": int((t1 - t0).total_seconds()) if ev else 0,
+            "tests": by_test,
+            "defects_caught_before_any_opening": sum(v["failures"] for v in by_test.values()),
+            "openings_used": {t: len(openings_of(ev, t)[0]) - len(openings_of(ev, t)[1])
+                              for t in HELD_OUT_TESTS if planned is None or t in planned or openings_of(ev, t)[0]},
+            "openings_allowed": {t: study.allowed(None, t) for t in planned} if planned is not None else None,
+            "notes_raised": sum(1 for e in ev if e["kind"] == "note.raised"),
+            "acts_by_people": sum(1 for e in ev if e["actor"].startswith(("human:", "platform:"))),
+            "acts_by_assistants": sum(1 for e in ev if e["actor"].startswith("agent:")),
+            "checks": run_checks(study, Path(a.factory), a.anchor),
+            "overclaiming": flags_in_words((study_overclaiming(study, Path(a.factory), ev) or {}).get("flags") or [])}
+    (study.d / "scorecard.json").write_text(json.dumps(card, indent=1))
+    print(json.dumps(card, indent=1))
+
+
+def deterministic_scorers(factory: Path) -> list:
+    """The definition's deterministic scorers, as (name, check), in the order of their names: every
+    scorers/<name>/scorer.md whose front matter says `type: deterministic`. A judge is not evaluated here."""
+    fd, out = definition_tool(), []
+    for f in sorted((Path(factory) / "scorers").glob("*/scorer.md")):
+        try:
+            fm = fd.front_matter(f.read_text())[0]
+        except (OSError, ValueError, yaml.YAMLError):
+            raise Refused(f"the scorer {f.parent.name} has no front matter that parses")
+        if fm.get("type") == "deterministic" and fm.get("applies_to", "study") == "study":
+            out.append((f.parent.name, fm.get("check")))
+    if not out:
+        raise Refused(f"the definition at {factory} has no deterministic scorer (scorers/<name>/scorer.md)")
+    return out
+
+
+def run_checks(study: Study, factory: Path, posted: list | None = None) -> dict:
+    """Evaluate the definition's deterministic scorers against one study. A check
+    that cannot be judged yet says `pending`, never `pass`."""
+    ev, rep = study.events(), check_log(study, posted)
+    finished = [e for e in ev if e["kind"] == "opening.finished"]
+    started = [e for e in ev if e["kind"] == "opening.started"]
+    listed = set()
+    lf = study.d / "curation-list.json"
+    if lf.is_file():
+        try:
+            listed = {f["id"] for fl in json.loads(lf.read_text())["by_subject"].values() for f in fl}
+        except (ValueError, KeyError, TypeError, AttributeError):
+            listed = set()
+    opened = None if not finished else True
+    kinds = {
+        "log-checks-out": rep["status"] != INVALID,
+        "not-exploratory": opened and rep["status"] != EXPLORATORY,
+        "openings-within-allowed": opened and all(len(openings_of(ev, t)[0]) - len(openings_of(ev, t)[1]) <= study.allowed(None, t)
+                                                  for t in HELD_OUT_TESTS),
+        "no-failed-opening": opened and all("run-failed" not in c["data"]["outcomes"].values() for c in finished),
+        "lock-committed-before-opening": (rep["openings_without_a_committed_lock"] == 0) if started else None,
+        "review-recorded": opened and bool(rep["reviews"]),
+        "acts-recorded-by-people": all(is_act_by_people(e) for e in ev if e["kind"] in ACTS_BY_PEOPLE) and (
+            True if any(e["kind"] in ACTS_BY_PEOPLE for e in ev) else None),
+        "notes-on-curation-list": {e["data"]["id"] for e in open_notes(ev)} <= listed,
+        "overclaiming": {"pending": None, "pass": True, "warn": "warn"}[(study_overclaiming(study, factory, ev) or {"result": "pending"})["result"]],
+    }
+    out = {}
+    for name, check in deterministic_scorers(factory):
+        if check not in kinds:
+            raise Refused(f"scorer {name}: the check `{check}` is not one this study tool evaluates")
+        v = kinds[check]
+        out[name] = "pending" if v is None else v if isinstance(v, str) else ("pass" if v else "fail")  # `warn` is a warning, never a failure
+    return out
+
+
+def not_a_change_log(log: Path) -> str | None:
+    """Why an existing file cannot be the change log, or None. The change log holds change records and nothing else."""
+    if not log.exists():
+        return None
+    try:
+        lines = [ln for ln in log.read_text().splitlines() if ln.strip()]
+    except OSError:
+        return "it cannot be read"
+    for ln in lines:
+        try:
+            rec = json.loads(ln)
+        except ValueError:
+            return "it has a line that is not JSON"
+        if not isinstance(rec, dict) or not {"problem_class", "change", "predicted"} <= set(rec):
+            if isinstance(rec, dict) and {"seq", "kind", "prev", "hash"} <= set(rec):
+                return "it is a study log (by its content, whatever it is called)"
+            return "it holds lines that are not change records"
+    return None
+
+
+def cmd_log_change(study: Study, a) -> None:
+    """Append one record to the change log: what was changed in the
+    definition, why, what it was predicted to do, and (later) what it did.
+    The record is written first and the event that names it by checksum
+    second, so the study log never points at a record that does not exist."""
+    log = Path(a.log).resolve()
+    if log.suffix != ".jsonl" or log.name == "study-log.jsonl":
+        raise Refused("the change log is its own .jsonl file, never a study log")
+    if log.name == "openings.jsonl":
+        raise Refused("the change log is its own .jsonl file, never the record of what has been opened")
+    why = not_a_change_log(log)
+    if why:
+        raise Refused(f"{log} cannot be the change log: {why}. The change log is its own file, such as factory/change-log.jsonl")
+    study.check_actor(a.by)
+    try:
+        definition = definition_stamp(Path(a.factory))
+    except Refused as r:
+        raise Refused(f"{r}; a change record names the definition it was made under")
+    with study.held() as f:
+        ev = study.read_held(f)
+        rec = {"at": now(), "by": a.by, "problem_class": a.problem, "change": a.change,
+               "rationale": a.rationale, "predicted": a.predicted, "observed": a.observed,
+               "context": {"model": a.model, "definition_sha": definition["sha256"], "definition_version": definition["version"],
+                           "acts_sha256": definition_tool().acts_sha256(definition_of(Path(a.factory))),
+                           "evidence_study": study.d.name, "log_fingerprint": ev[-1]["hash"] if ev else None},
+               "log_event": len(ev)}
+        try:
+            with log.open("a") as out:
+                out.write(json.dumps(rec, sort_keys=True) + "\n")
+        except OSError as e:
+            raise Refused(f"the change log could not be written at {log} ({e.strerror}); nothing was recorded")
+        study._append(f, a.by, "change.recorded", {"problem_class": a.problem, "change": a.change,
+                                                  "change_log": log.name, "record_sha": record_sha(rec)})
+    print(f"change recorded under `{a.problem}`" + ("" if a.observed else " (the observed outcome is still to be recorded)"))
+
+
+def selftest(*args, **kwargs) -> int:
+    """The tool tests itself: tools/selftests/sf.py, run from its source text in this tool's own globals."""
+    return _selftests()["selftest"](*args, **kwargs)
+
+
+def tool_help() -> str:
+    """What `sf.py --help` prints, run as a person runs it."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON") or k in KEPT_PYTHON}
+    return subprocess.run([sys.executable, str(TOOL), "--help"], capture_output=True, text=True, env=env, stdin=subprocess.DEVNULL).stdout
+
+
+USE_ITS_CODE = "--use-workspace-code"  # as tools/check_factory.py names it; said here so the parser loads nothing
+USE_ITS_CODE_HELP = ("run the code of a definition that is not this package's own (refused without it): for a workspace you trust; "
+                     "the output then says so in capitals")
+
+
+def refuse_foreign_definition(factory, allowed: bool, tool: str = "sf.py") -> None:
+    """A definition that is not this factory's own, and whose code is not this package's, is refused before anything reads it,
+    as the factory server refuses it; with --use-workspace-code it is used, and the warning says so in capitals."""
+    if factory is None or Path(factory).resolve() == FACTORY.resolve():
+        return
+    found = definition_tool().foreign_code(Path(factory))
+    if found and not allowed:
+        raise Refused(definition_tool().foreign_code_words(found, f"the definition at {factory}", False))
+    if found:
+        print(f"{tool}: " + definition_tool().foreign_code_words(found, f"the definition at {factory}", True), file=sys.stderr)
+
+
+def started_from_a_look() -> str | None:
+    """What says this process was started by a script the tools ran (a look, or a command of a plan: a test, a
+    rehearsal step, a fetch, the opening's analysis), or None. Such a script runs on data and nothing else: one
+    that could call a tool of this package would act under any name it liked, a review of its own lead or a lock
+    included. The reading is in tools/fence.py (`started_under`): a mark in the environment, which a script can
+    take off, and the process's ancestry, which it cannot."""
+    return fence.started_under()
+
+
+def refuse_inside_a_look() -> None:
+    why = common.inside_a_look(fence, ". A script the tools run works on data; it does not call the tools of this package, and nothing it "
+                               "leaves running does either. Each tool is called by a role, under its own name, outside any look and any step")
+    if why:
+        raise Refused(why)
+
+
+DESCRIBE = {'start': 'a study exists; with --request, the request it answers is bound to it by checksum',
+    'status': "where the study stands, read from the definition's stages", 'close': 'the study ends: answered already, a signed result, or a recorded decision not to sign',
+    'check-plan': 'the analysis plan is complete and well formed',
+    'test': 'data already looked at',
+    'rehearse': 'a required rehearsal of what the opening depends on (its fetch, the form of the finding)',
+    'held-out-change': 'the coordinating step records that what the plan holds out has changed, and why; without it the tests and the lock refuse a plan whose held-out block is not the one on record',
+    'request-lock': 'write the lock request into the study: an evidence summary in plain words and a manifest of checksums, once the tests have passed on exactly this plan and code and every decision rule has met its criteria. Nothing is locked',
+    'check-request': 'does a request still match the files? (the required check of the pull request)',
+    'lock': "the lock itself, which is a person's act. In a real study it is the merge of the pull request that carries the request, on the protected branch, recorded with --record-merge by the job that follows the merge. What that records is a merge found with git, which says nothing about people. --local-practice records a lock typed at a command line, for trying the tools out: such a study says so everywhere and never closes as a signed finding", 'verify-acts': 'ask the platform (over https, with a token from the environment) whether the lock and the signature are merges of approved pull requests on the protected branch, and record what it said. Only its answer makes an act `verified`; with no network or token the result is `not checked`, never a pass. Anybody can run it, at any time, also on a closed study',
+    'open-held-out': "the access gate fetches the held-out data and runs the locked analysis, once; the opening is used up the moment it starts. It needs a lock that git finds as a merge on the protected branch, reachable from what is checked out, whose manifest matches the files; a definition that has not changed since the lock; and the platform's word, asked at the opening, that people approved that merge. In a place with no network a person may open on the merge alone (--people-not-verified REASON): that is logged, and the study is not signed until somebody verifies it", 'void-unread': 'a person voids an opening whose fetch failed and left nothing behind',
+    'attach': 'the written finding joins the record; its first line says so when the lock is not verified',
+    'review': 'a review agent that did none of the study records approve or block, after the finding',
+    'request-signature': 'write the signature request into the study: the finding, the review, the outcome, and what merging would sign. Nothing is signed',
+    'signature': 'the steward signed, or declined, which finding, and where: the merge of the pull request that carries the request (--record-merge), or, for practice, typed (--local-practice)',
+    'note': 'something missing or wrong, with evidence',
+    'curation-list': 'open notes, for the curating agent',
+    'resolve': 'a note is drafted, linked or declined',
+    'scorecard': "the definition's checks for this study", 'log-change': 'a change to the definition, with its prediction',
+    'fit': "the coordinating agent's fit note at intake: how well the question suits agents, a verdict, and what it needs from a person; advice that blocks nothing",
+    'contribution': 'who did each step, from the logs of the study and the exploration it came from: a paragraph for a paper, and what the logs cannot show',
+    'fingerprint': "the log's fingerprint, to post outside the workspace", 'check-log': 'everything re-checked from the files and against posted fingerprints',
+    'selftest': 'the tool tests itself, attacks included'}  # one line for each command, as the help at the top of this file has it
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Every command and every option, spelled out. No abbreviation is taken (`--b` is not `--by`): a check that
+    reads a command before it runs must see the same options the tool will."""
+    ap = argparse.ArgumentParser(description=_grouped_help("sf.py", "sf: the study tool. It keeps the order of a confirming study's events "
+                                                          "in a hash-chained log, runs a plan's steps fenced, and holds the two acts by people.", [
+        ("For agents:", ["start", "check-plan", "test", "rehearse", "request-lock", "request-signature", "open-held-out", "verify-acts",
+                         "held-out-change", "review", "attach", "note", "curation-list", "resolve", "close", "fit", "status",
+                         "fingerprint", "check-log", "scorecard", "contribution"]),
+        ("For people (an agent may not):", ["lock --local-practice", "signature --local-practice", "void-unread",
+                                            "open-held-out --people-not-verified"]),
+        ("For workflows (the jobs that follow a merged pull request):", ["check-request", "lock --record-merge", "signature --record-merge"]),
+        ("For maintainers:", ["log-change", "selftest"])], DESCRIBE),
+        formatter_class=argparse.RawDescriptionHelpFormatter, allow_abbrev=False)
+    sub = ap.add_subparsers(dest="cmd", required=True, metavar="<command>")
+
+    def add(name, fn, *args):
+        p = sub.add_parser(name, allow_abbrev=False, description=DESCRIBE.get(name))
+        p.add_argument("--study", required=True, help="the study directory")
+        if by in args and not any(names == ["--model"] for names, _ in args):
+            args = (*args, model, cost)
+        if proc in args:
+            args = (*args, its_code)
+        for names, kw in args:
+            p.add_argument(*names, **kw)
+        p.set_defaults(fn=fn)
+
+    by = (["--by"], {"required": True, "help": "who acts: human:<id> or agent:<id>"})
+    model = (["--model"], {"default": None, "help": "the model that acts, when an agent does: required with --by agent:<id>, declared "
+                                                    "by the caller and recorded in the event; a person's event needs none"})
+    cost = (["--cost"], {"default": None, "help": "optional, for an agent's event: what its step cost, as NAME=NUMBER pairs ("
+                                               + ", ".join(COST_KEYS) + "), declared by the caller like the model and proven by nothing"})
+    anchor = (["--anchor"], {"action": "append", "default": None,
+                             "help": "SEQ:HASH, a log fingerprint posted outside the workspace; repeatable"})
+    evidence = (["--evidence"], {"default": None, "help": "https URL, host name and all, of the person's approving review or comment"})
+    proc = (["--factory"], {"default": str(FACTORY), "help": "the factory's definition, a folder rooted at factory.yaml (default: factory/, this factory's own)"})
+    its_code = ([USE_ITS_CODE], {"action": "store_true", "dest": "use_workspace_code", "help": USE_ITS_CODE_HELP})
+    comment = (["--comment"], {"default": None, "help": "free text kept with the event"})
+    held_out = (["--test"], {"default": "held-out", "help": "which test on held-out data (default: held-out)"})
+    add("start", cmd_start, (["--id"], {"required": True}), (["--question"], {"required": True}), by,
+        (["--request"], {"default": None, "help": "the request this study answers; bound by checksum, and by the lock with the plan"}),
+        (["--asked-by"], {"default": None, "dest": "asked_by", "help": "the person who asked, as human:<id>"}),
+        (["--fresh-data"], {"default": None, "dest": "fresh_data",
+                            "help": "a proposal of the next release (tools/fresh_data.py): its cut-off is bound at the start. Not with a hand-over, "
+                                    "which brings the exploration's"}),
+        (["--working-data"], {"default": None, "dest": "working_data", "action": "append",
+                              "help": "with --fresh-data: a file of the working data, bound by checksum at the start (repeat for each)"}))
+    add("check-plan", cmd_check_plan)
+    add("test", cmd_test, (["what"], {"help": "known-answers or working-data"}), by)
+    add("rehearse", cmd_rehearse, (["--id"], {"required": True}), by)
+    practice = (["--local-practice"], {"action": "store_true", "dest": "local_practice",
+                                       "help": "practice mode: record this act from the command line, with no pull request. For trying "
+                                               "the tools out; the study says so everywhere and never closes as a signed finding"})
+    record_merge = (["--record-merge"], {"default": None, "dest": "record_merge", "metavar": "COMMIT",
+                                         "help": "record this act from the merge commit of its approved pull request (run by the job that follows the merge)"})
+    platform_rec = (["--platform-record"], {"default": None, "dest": "platform_record",
+                                            "help": "the JSON file the recording job wrote from the platform's record of the pull request. "
+                                                    "The names in it are recorded as handed to the tool and verify nothing"})
+    registry = (["--registry"], {"default": None, "help": "an override: by default the registry the definition names (`home.registry`), if any. A clone of the shared registry of openings (tools/openings.py): asked whether "
+                                                          "another study opened this fresh data; its answer is in the request in words"})
+    add("request-lock", cmd_request_lock, by, proc, registry)
+    add("request-signature", cmd_request_signature, by, proc, anchor, (["--decision"], {"required": True, "help": "signed or declined"}))
+    add("check-request", cmd_check_request, proc, (["--act"], {"required": True, "help": "lock or signature"}))
+    add("lock", cmd_lock, by, evidence, proc, practice, record_merge, platform_rec)
+    add("open-held-out", cmd_open_held_out, held_out, by, proc, practice, registry,
+        (["--people-not-verified"], {"default": None, "dest": "people_not_verified", "metavar": "REASON",
+                                     "help": "for a place with no network only: open on a lock that is a merge found with git, whose "
+                                             "people the platform could not be asked about. Logged with the reason; the study stays at "
+                                             "people not verified, and not signed, until `verify-acts` succeeds"}))
+    add("verify-acts", cmd_verify_acts, by, proc,
+        (["--report-only"], {"action": "store_true", "dest": "report_only", "help": "ask and print, and write nothing into the study log"}))
+    add("held-out-change", cmd_held_out_change, by, (["--reason"], {"required": True, "help": "why what is held out changed; the lock shows it"}))
+    add("void-unread", cmd_void_unread, held_out, by, evidence, (["--reason"], {"required": True}))
+    add("review", cmd_review, by, (["--verdict"], {"required": True}), (["--file"], {"required": True}))
+    add("attach", cmd_attach, by, (["--file"], {"required": True}))
+    add("signature", cmd_signature, by, evidence, anchor, comment, proc, practice, record_merge, platform_rec,
+        (["--decision"], {"default": None, "help": "signed or declined; a recorded merge takes it from the merged request"}))
+    add("note", cmd_note, by, *NOTE_OPTIONS)
+    add("curation-list", cmd_curation_list)
+    add("resolve", cmd_resolve, by, *RESOLVE_OPTIONS)
+    add("close", cmd_close, by, comment, anchor, (["--outcome"], {"required": True}), (["--cite"], {"default": None}))
+    add("status", cmd_status, proc, (["--finding"], {"action": "store_true",
+                                                     "help": "print the finding in force under a first line that says how the study's two acts stand now"}))
+    add("fingerprint", cmd_fingerprint)
+    add("check-log", cmd_check_log, anchor,
+        (["--change-log"], {"default": None, "dest": "change_log", "help": "the change log, to check this study's change records against"}))
+    add("fit", cmd_fit, by, (["--file"], {"required": True, "help": "the fit note (YAML): " + ", ".join(FIT_KEYS)}))
+    add("scorecard", cmd_scorecard, proc, anchor)
+    add("contribution", cmd_contribution, proc, (["--print-only"], {"action": "store_true", "dest": "print_only",
+                                                                    "help": "print the statement and write no file"}))
+    add("log-change", cmd_log_change, by, proc, (["--log"], {"required": True, "help": "the path of the change log"}),
+        (["--problem"], {"required": True}), (["--change"], {"required": True}), (["--rationale"], {"required": True}),
+        (["--predicted"], {"required": True}), (["--observed"], {"default": None}), (["--model"], {"default": None}))
+    sub.add_parser("selftest", allow_abbrev=False, description="the tool tests itself, attacks included")
+    return ap
+
+
+def main() -> int:
+    a = build_parser().parse_args()
+    try:
+        refuse_dirty_environment()  # every command, the selftest included
+        refuse_inside_a_look()
+        if a.cmd == "selftest":
+            return selftest()
+        refuse_foreign_definition(getattr(a, "factory", None), getattr(a, "use_workspace_code", False))
+        global LIVE
+        LIVE = {}  # this command asks the platform about each act once, at the first point that needs it
+        study = Study(a.study)
+        study.model = getattr(a, "model", None)
+        if str(getattr(a, "by", "")).startswith("agent:") and not study.model:
+            raise Refused(NO_MODEL)  # said before anything is run or written
+        study.cost = parse_cost(getattr(a, "cost", None))
+        if study.cost and not str(getattr(a, "by", "")).startswith("agent:"):
+            raise Refused("--cost is declared for an agent's event, beside its model")
+        a.fn(study, a)
+    except Refused as r:
+        print(f"REFUSED: {r}", file=sys.stderr)
+        return 2
+    except (KeyError, TypeError, ValueError, AttributeError, OSError) as e:  # malformed files are refusals, not crashes
+        print("REFUSED: a file in the study is malformed or missing, and the tool could not read it. Run check-plan, then "
+              f"check-log, to find which (for whoever maintains the tool: {type(e).__name__}: {e})", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

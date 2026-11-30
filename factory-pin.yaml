@@ -1,0 +1,12 @@
+# Where this repository's factory came from. tools/factory_update.py writes this file; nobody edits it by hand.
+# source: the science factory's repository; version and commit: what factory/ and tools/ were copied or last updated
+# from; definition_sha256 and tools_sha256: the checksums of those trees there (the change log apart), so the base of
+# the next update can be checked; carried_on_old_version: studies a person chose to keep on the definition they
+# were locked to, each opened from a checkout of the commit before the update.
+source: https://github.com/open-science-pillars/science-factory
+version: 0.38.0
+commit: 750d322705562c97dfa9bcb51bf58ad467995c35
+definition_sha256: 8ba7c5a1a7e8b1118e661dec0915bc609dfd222106b11269fb07f0c56e0dd089
+tools_sha256: c0b2aac84fdda89ef5e200dc6b5dbb051535dc289bee2a582d35a67c62ebb927
+pinned_at: '2026-11-30T01:18:58Z'
+carried_on_old_version: []

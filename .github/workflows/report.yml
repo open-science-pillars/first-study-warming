@@ -1,0 +1,93 @@
+# The report, published as one page on GitHub Pages. A template: copy it to .github/workflows/report.yml in the
+# repository where the studies live, with tools/ and factory/ of the science factory in that repository, and turn on
+# Pages for that repository with "GitHub Actions" as the source. This workflow has never run on GitHub;
+# `tools/report.py --selftest` tests the report it builds, on scratch workspaces.
+#
+# Once a week, on every push to the protected branch, and by hand, it runs `tools/report.py` on the repository, writes
+# the report in plain words to the job summary, and publishes the same report as one self-contained page (no
+# JavaScript, nothing it links to). The report reads the logs and nothing else; it asks GitHub nothing and needs no
+# token beyond what Pages needs to publish.
+#
+# Who can see the page. On a public repository the page is public. The report names every study and exploration, its
+# stage, the time it spent waiting on a person, the models used, and, once fresh data has been opened, the outcome
+# (supported, refuted, inconclusive). If a study's outcome must not be public before you choose to say it, keep this
+# workflow off, keep the repository private, or use Pages with access control where your plan offers it. The job
+# summary is visible to whoever can see the repository's Actions.
+#
+# For a hub. When this repository is a member of a group's hub (docs/A-GROUP.md), the job also writes the report as
+# report.json (`tools/hub.py member-status`) on the branch factory-status, where the hub reads it; the hub's own page
+# carries the same warning, and on a public hub page a private member is listed and not shown. That push is why this
+# job may write contents; it writes nothing else.
+name: report
+
+on:
+  schedule:
+    - cron: "41 7 * * 1"        # Mondays
+  push:
+    branches: [main]            # the protected branch that factory.yaml names
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: report-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write           # only to push report.json to the branch factory-status, for a hub
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+      - name: The Python that factory.yaml pins (the tools use only that one)
+        run: uv python install 3.13
+      - name: The report, in plain words, to the job summary, and as one page
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          uv run --no-config tools/report.py --workspace . | tee -a "$GITHUB_STEP_SUMMARY"
+          uv run --no-config tools/report.py --workspace . --html "$RUNNER_TEMP/site/index.html"
+          touch "$RUNNER_TEMP/site/.nojekyll"
+      - name: The report as report.json, on the branch factory-status, where a hub reads it
+        # For a hub (tools/hub.py gather): the file goes on a branch of its own, factory-status, which nobody merges. A branch,
+        # not a release asset or a file on main: it is rewritten on every run, a release would pile up assets, and a file on
+        # main would need this workflow to bypass the protected branch each time. The hub reads the file, never the logs.
+        run: |
+          uv run --no-config tools/hub.py member-status --kind report --workspace . --out "$RUNNER_TEMP/report.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for try in 1 2 3; do
+            rm -rf "$RUNNER_TEMP/status" && git worktree prune
+            if git fetch -q origin factory-status; then
+              git worktree add -q --detach "$RUNNER_TEMP/status" FETCH_HEAD
+            else
+              git worktree add -q --detach "$RUNNER_TEMP/status" HEAD
+              git -C "$RUNNER_TEMP/status" checkout -q --orphan factory-status-first
+              git -C "$RUNNER_TEMP/status" rm -rqf .
+            fi
+            cp "$RUNNER_TEMP/report.json" "$RUNNER_TEMP/status/report.json"
+            git -C "$RUNNER_TEMP/status" add report.json
+            git -C "$RUNNER_TEMP/status" diff --cached --quiet || git -C "$RUNNER_TEMP/status" commit -q -m "report.json, made from ${{ github.sha }}"
+            git -C "$RUNNER_TEMP/status" push -q origin HEAD:refs/heads/factory-status && break
+            sleep 5
+          done
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write              # to publish the page, and nothing else
+      id-token: write           # Pages proves the publishing job's identity this way
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
