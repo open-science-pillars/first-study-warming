@@ -1,16 +1,16 @@
 {
  "schema": "science-factory/member-status/v1",
  "kind": "waiting",
- "made_at": "2026-11-30T01:22:01Z",
+ "made_at": "2026-11-30T01:23:47Z",
  "repository": "open-science-pillars/first-study-warming",
- "from_commit": "8614ec3788a375ba1fb436704325e1b769e882f0",
+ "from_commit": "a2fdee1e9e2ba0b4653b8ee1c944b6549732045a",
  "factory": {
   "version": "0.38.0+local.1",
   "definition_sha256": "1bc0732a9c63808474a8878504d66f4581e234838fd8a0c2ffd1c30e76b8a8cf"
  },
  "body": {
   "schema": "science-factory/waiting/v1",
-  "asked_at": "2026-11-30T01:22:01Z",
+  "asked_at": "2026-11-30T01:23:47Z",
   "standings": {
    "asked_now": true,
    "words": "asked of GitHub now, with the token in the environment"
@@ -19,12 +19,40 @@
    "/home/runner/work/first-study-warming/first-study-warming"
   ],
   "repository": "open-science-pillars/first-study-warming",
-  "groups": [],
+  "groups": [
+   {
+    "workspace": "/home/runner/work/first-study-warming/first-study-warming",
+    "kind": "exploration",
+    "id": "EXPLORATION-1",
+    "path": "explorations/EXPLORATION-1",
+    "stage": "so-what",
+    "outcome": null,
+    "tracking_issue": null,
+    "items": [
+     {
+      "what": "so-what-wanted",
+      "wanted": "a person's so what on the reviewed lead: is it worth confirming?",
+      "since": "2026-11-27T05:49:11Z",
+      "who": "people",
+      "next_step": {
+       "do": "a person who knows the field reads the lead and its figures, then comments on the tracking issue with these lines (one of worth-confirming, try-instead with `direction:`, not-interesting with `reason:`, needs-an-expert with `expertise:`): so-what: worth-confirming / exploration: explorations/EXPLORATION-1 / lead: 84427a446da47578"
+      },
+      "details": {
+       "question": "so-what/QUESTION-001.md",
+       "lead": "explorations/EXPLORATION-1/lead.md",
+       "lead_sha256": "84427a446da4757891e72a31c792fe274106b99db04b20b476221757d90d80a4"
+      }
+     }
+    ]
+   }
+  ],
   "tracking_issues": [],
   "counts": {
-   "groups": 0,
-   "items": 0,
-   "by_what": {}
+   "groups": 1,
+   "items": 1,
+   "by_what": {
+    "so-what-wanted": 1
+   }
   },
   "says": "Read from the workspace's own files and logs; nothing here is written or decided. A standing is GitHub's answer only when it was asked now, with a token; otherwise it is what git here shows, and an earlier answer in the log is not re-checked now."
  },
