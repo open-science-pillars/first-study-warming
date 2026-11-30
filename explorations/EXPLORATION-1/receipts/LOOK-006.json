@@ -1,0 +1,150 @@
+{
+ "way": "exploring",
+ "id": "LOOK-006",
+ "why": "the two rival straight lines carried forward, how far the recent years sit above the early line, and how many new months it would take to tell the lines apart",
+ "argv": [
+  "uv",
+  "run",
+  "looks/predict.py",
+  "/home/claude/runs/warming/data/monthly.csv"
+ ],
+ "launcher": "uv run",
+ "script": {
+  "word": "looks/predict.py",
+  "sha256": "7437d7f18688f8f2744bd61b729ce8a9223665bfb56cb6d0d32d2c59918508de"
+ },
+ "inputs": [
+  {
+   "word": "/home/claude/runs/warming/data/monthly.csv",
+   "sha256": "9e48febb3d24df096b59dd00a508aae876080b4e77b0b03861ef21b202a1acf2",
+   "bytes": 81105
+  },
+  {
+   "word": "/home/claude/runs/warming/explorations/EXPLORATION-1/looks/common.py",
+   "sha256": "e06a11222aca1ad1aede071f5918a5e074137308d8d6425917bf8bc015548c1e",
+   "bytes": 1338
+  }
+ ],
+ "exit_code": 0,
+ "output": {
+  "file": "receipts/LOOK-006.out.txt",
+  "sha256": "e7dab337fc47891a1c2eae56629908b2f7c9229108706b1ab61ef3706e889866"
+ },
+ "standard_error": null,
+ "figures": [
+  {
+   "file": "figures/two-lines.png",
+   "sha256": "b5e017a5dbf66bf053abf2343fc7d1a1e68e3e3f447266ddc3f494d68026a8ac",
+   "bytes": 124635
+  }
+ ],
+ "comparisons_declared": 28,
+ "wrote": {
+  "figures/two-lines.png": "b5e017a5dbf66bf053abf2343fc7d1a1e68e3e3f447266ddc3f494d68026a8ac"
+ },
+ "ran_in": {
+  "folder": "a scratch folder that held the files below and nothing else",
+  "confined": "kernel",
+  "placed": [
+   {
+    "word": "looks/predict.py",
+    "from": "looks/predict.py",
+    "at": "looks/predict.py",
+    "sha256": "7437d7f18688f8f2744bd61b729ce8a9223665bfb56cb6d0d32d2c59918508de",
+    "bytes": 3086,
+    "role": "script"
+   },
+   {
+    "word": "/home/claude/runs/warming/data/monthly.csv",
+    "from": "../../data/monthly.csv",
+    "at": "outside/01-monthly.csv",
+    "sha256": "9e48febb3d24df096b59dd00a508aae876080b4e77b0b03861ef21b202a1acf2",
+    "bytes": 81105,
+    "role": "named"
+   },
+   {
+    "word": "/home/claude/runs/warming/explorations/EXPLORATION-1/looks/common.py",
+    "from": "looks/common.py",
+    "at": "looks/common.py",
+    "sha256": "e06a11222aca1ad1aede071f5918a5e074137308d8d6425917bf8bc015548c1e",
+    "bytes": 1338,
+    "role": "also-reads"
+   }
+  ],
+  "argv_as_run": [
+   "uv",
+   "run",
+   "looks/predict.py",
+   "outside/01-monthly.csv"
+  ],
+  "not_kept": [],
+  "processes_ended": 0,
+  "fence": {
+   "applied": true,
+   "tried_and_kept_out": [
+    "read /tmp/sf-look-2w2zks7r/kept-out.txt",
+    "read /home/claude/runs/warming/explorations/EXPLORATION-1",
+    "read /home/claude/runs/warming/explorations/EXPLORATION-1/exploration-log.jsonl",
+    "read /home/claude/runs/sf/tools/explore.py",
+    "write /tmp/sf-look-2w2zks7r",
+    "write /root/.cache/uv/environments-v2/explore-f8a0e6d94932c320",
+    "write /home/claude/runs/sf/tools",
+    "write /home/claude/runs/warming/explorations/EXPLORATION-1"
+   ],
+   "why_not": null,
+   "could_read": [
+    "/usr",
+    "/bin",
+    "/sbin",
+    "/lib",
+    "/lib64",
+    "/etc",
+    "/nix",
+    "/sys/devices/system/cpu",
+    "/proc/cpuinfo",
+    "/proc/meminfo",
+    "/proc/stat",
+    "/proc/filesystems",
+    "/proc/sys/kernel",
+    "/proc/sys/vm",
+    "/dev/null",
+    "/dev/zero",
+    "/dev/random",
+    "/dev/urandom",
+    "/dev/tty",
+    "/tmp/sf-look-2w2zks7r/private/env",
+    "/usr/local",
+    "/tmp/sf-look-2w2zks7r/private",
+    "/home/claude/runs/sf/tools/fence.py"
+   ],
+   "could_write": [
+    "/tmp/sf-look-2w2zks7r/work",
+    "/tmp/sf-look-2w2zks7r/tmp",
+    "/tmp/sf-look-2w2zks7r/cache",
+    "/tmp/sf-look-2w2zks7r/home",
+    "/dev/null",
+    "/dev/zero",
+    "/dev/tty",
+    "/dev/shm"
+   ],
+   "landlock": 7,
+   "left_in_shared_memory": []
+  },
+  "interpreter": "a throwaway environment made before the script started (uv venv, then its inline dependencies from wheels only); the script can read it and cannot write it",
+  "environment": [
+   "HOME",
+   "LANG",
+   "LC_CTYPE",
+   "PATH",
+   "PYTHONDONTWRITEBYTECODE",
+   "PYTHONNOUSERSITE",
+   "PYTHONPYCACHEPREFIX",
+   "SF_INSIDE_A_LOOK",
+   "TMPDIR",
+   "TZ"
+  ],
+  "launcher_settings": {}
+ },
+ "at": "2026-11-27T05:32:11Z",
+ "by": "agent:analysis"
+}

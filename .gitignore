@@ -1,5 +1,6 @@
 # Working data never enters this repository; the validator refuses data files outside fixture places.
-data/
+data/*
+!data/metadata.yaml
 __pycache__/
 *.pyc
 .venv/

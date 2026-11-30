@@ -1,0 +1,12 @@
+[exploring: output of LOOK-009]
+== GCAG observed max t 2.81 ; t profile min and max over break years 2006 to 2018: 2.28 2.81
+  AR(1) noise rho 0.2, sd 0.104 C: share of 20000 draws with scan max t at or above observed 0.031 (Monte Carlo se 0.001); 95th percentile of null max t 2.51
+  AR(1) noise rho 0.4, sd 0.104 C: share of 20000 draws with scan max t at or above observed 0.074 (Monte Carlo se 0.002); 95th percentile of null max t 3.12
+  AR(1) noise rho 0.6, sd 0.104 C: share of 20000 draws with scan max t at or above observed 0.151 (Monte Carlo se 0.003); 95th percentile of null max t 4.08
+  moving block bootstrap of the straight line residuals, block 5 years: share of 20000 draws with scan max t at or above observed 0.011 (Monte Carlo se 0.001); 95th percentile of null max t 2.15
+== GISTEMP observed max t 3.73 ; t profile min and max over break years 2006 to 2018: 3.12 3.73
+  AR(1) noise rho 0.2, sd 0.105 C: share of 20000 draws with scan max t at or above observed 0.005 (Monte Carlo se 0.000); 95th percentile of null max t 2.48
+  AR(1) noise rho 0.4, sd 0.105 C: share of 20000 draws with scan max t at or above observed 0.022 (Monte Carlo se 0.001); 95th percentile of null max t 3.13
+  AR(1) noise rho 0.6, sd 0.105 C: share of 20000 draws with scan max t at or above observed 0.074 (Monte Carlo se 0.002); 95th percentile of null max t 4.16
+  moving block bootstrap of the straight line residuals, block 5 years: share of 20000 draws with scan max t at or above observed 0.001 (Monte Carlo se 0.000); 95th percentile of null max t 2.31
+comparisons: 46

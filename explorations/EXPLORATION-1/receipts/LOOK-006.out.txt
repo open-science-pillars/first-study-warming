@@ -1,0 +1,33 @@
+[exploring: output of LOOK-006]
+== GCAG
+line A (1970-2010): 0.188 C/decade; line B (2011-2025): 0.360 C/decade
+  at 2025.0: A 0.901 C, B 1.080 C, B minus A 0.178 C
+  at 2026.5: A 0.930 C, B 1.134 C, B minus A 0.204 C
+  at 2027.0: A 0.939 C, B 1.152 C, B minus A 0.213 C
+  at 2028.0: A 0.958 C, B 1.188 C, B minus A 0.230 C
+  annual means minus line A, 2011 to 2025: 2011:-0.11 2012:-0.08 2013:-0.06 2014:-0.03 2015:0.10 2016:0.19 2017:0.09 2018:-0.02 2019:0.10 2020:0.11 2021:-0.06 2022:-0.04 2023:0.25 2024:0.29 2025:0.15
+  residual sd about line A over 1970-2010 (annual): 0.096 C; mean annual residual about A over 2011-2025: 0.059 C; about B over 2011-2025: 0.000 C
+  monthly sd about A over 1970-2010 0.136 C (lag-1 0.65); about B over 2011-2025 0.143 C (lag-1 0.75); N months 492 and 180
+  months of the last partial year in the file: 7; mean minus A 0.116 C; mean minus B -0.084 C (working data, already public, not a check)
+  mean of 6 new months: neff 1.3 (monthly rho 0.64), se of the mean about 0.125 C against gap B minus A near 2027 of 0.213 C, ratio 1.70
+  mean of 6 new months: neff 0.7 (monthly rho 0.8), se of the mean about 0.143 C against gap B minus A near 2027 of 0.213 C, ratio 1.48
+  mean of 12 new months: neff 2.6 (monthly rho 0.64), se of the mean about 0.088 C against gap B minus A near 2027 of 0.213 C, ratio 2.41
+  mean of 12 new months: neff 1.3 (monthly rho 0.8), se of the mean about 0.124 C against gap B minus A near 2027 of 0.213 C, ratio 1.71
+  mean of 24 new months: neff 5.3 (monthly rho 0.64), se of the mean about 0.062 C against gap B minus A near 2027 of 0.213 C, ratio 3.41
+  mean of 24 new months: neff 2.7 (monthly rho 0.8), se of the mean about 0.088 C against gap B minus A near 2027 of 0.213 C, ratio 2.42
+== GISTEMP
+line A (1970-2010): 0.179 C/decade; line B (2011-2025): 0.386 C/decade
+  at 2025.0: A 0.950 C, B 1.183 C, B minus A 0.233 C
+  at 2026.5: A 0.977 C, B 1.241 C, B minus A 0.264 C
+  at 2027.0: A 0.986 C, B 1.260 C, B minus A 0.275 C
+  at 2028.0: A 1.004 C, B 1.299 C, B minus A 0.295 C
+  annual means minus line A, 2011 to 2025: 2011:-0.09 2012:-0.07 2013:-0.06 2014:-0.01 2015:0.12 2016:0.22 2017:0.11 2018:0.02 2019:0.13 2020:0.14 2021:-0.03 2022:-0.01 2023:0.25 2024:0.35 2025:0.24
+  residual sd about line A over 1970-2010 (annual): 0.092 C; mean annual residual about A over 2011-2025: 0.088 C; about B over 2011-2025: -0.000 C
+  monthly sd about A over 1970-2010 0.139 C (lag-1 0.61); about B over 2011-2025 0.151 C (lag-1 0.70); N months 492 and 180
+  mean of 6 new months: neff 1.3 (monthly rho 0.64), se of the mean about 0.132 C against gap B minus A near 2027 of 0.275 C, ratio 2.09
+  mean of 6 new months: neff 0.7 (monthly rho 0.8), se of the mean about 0.151 C against gap B minus A near 2027 of 0.275 C, ratio 1.82
+  mean of 12 new months: neff 2.6 (monthly rho 0.64), se of the mean about 0.093 C against gap B minus A near 2027 of 0.275 C, ratio 2.95
+  mean of 12 new months: neff 1.3 (monthly rho 0.8), se of the mean about 0.131 C against gap B minus A near 2027 of 0.275 C, ratio 2.10
+  mean of 24 new months: neff 5.3 (monthly rho 0.64), se of the mean about 0.066 C against gap B minus A near 2027 of 0.275 C, ratio 4.17
+  mean of 24 new months: neff 2.7 (monthly rho 0.8), se of the mean about 0.093 C against gap B minus A near 2027 of 0.275 C, ratio 2.97
+comparisons: 28

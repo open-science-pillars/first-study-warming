@@ -1,0 +1,14 @@
+[exploring: output of LOOK-002]
+== GCAG annual means, complete years 1850 to 2025
+1970-2010: slope 0.188 C/decade n=41 se_ols 0.013 se_ar1 0.013 se_nw 0.009 rho 0.03
+2010-2025: slope 0.330 C/decade n=16 rho 0.22; ratio to 1970-2010 1.75; se_ols diff 0.142 +- 0.113; se_ar diff 0.142 +- 0.146; se_nw diff 0.142 +- 0.097
+2011-2025: slope 0.360 C/decade n=15 rho 0.28; ratio to 1970-2010 1.91; se_ols diff 0.171 +- 0.122; se_ar diff 0.171 +- 0.173; se_nw diff 0.171 +- 0.099
+2013-2025: slope 0.324 C/decade n=13 rho 0.25; ratio to 1970-2010 1.72; se_ols diff 0.136 +- 0.159; se_ar diff 0.136 +- 0.217; se_nw diff 0.136 +- 0.131
+2015-2025: slope 0.266 C/decade n=11 rho 0.26; ratio to 1970-2010 1.41; se_ols diff 0.077 +- 0.217; se_ar diff 0.077 +- 0.306; se_nw diff 0.077 +- 0.183
+== GISTEMP annual means, complete years 1880 to 2025
+1970-2010: slope 0.179 C/decade n=41 se_ols 0.012 se_ar1 0.013 se_nw 0.009 rho 0.05
+2010-2025: slope 0.360 C/decade n=16 rho 0.30; ratio to 1970-2010 2.01; se_ols diff 0.181 +- 0.112; se_ar diff 0.181 +- 0.162; se_nw diff 0.181 +- 0.103
+2011-2025: slope 0.386 C/decade n=15 rho 0.36; ratio to 1970-2010 2.16; se_ols diff 0.207 +- 0.123; se_ar diff 0.207 +- 0.195; se_nw diff 0.207 +- 0.106
+2013-2025: slope 0.357 C/decade n=13 rho 0.32; ratio to 1970-2010 2.00; se_ols diff 0.178 +- 0.162; se_ar diff 0.178 +- 0.247; se_nw diff 0.178 +- 0.144
+2015-2025: slope 0.296 C/decade n=11 rho 0.33; ratio to 1970-2010 1.65; se_ols diff 0.117 +- 0.220; se_ar diff 0.117 +- 0.349; se_nw diff 0.117 +- 0.199
+comparisons: 34

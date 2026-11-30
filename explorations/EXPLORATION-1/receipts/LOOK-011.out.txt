@@ -1,0 +1,6 @@
+[exploring: output of LOOK-011]
+GCAG straight line residual sd 0.104 autocorrelation lags 1 to 8: 0.20 -0.13 -0.04 0.04 -0.22 -0.19 0.20 0.25
+GCAG hinge (break 2010) residual sd 0.098 autocorrelation lags 1 to 8: 0.10 -0.23 -0.09 0.00 -0.31 -0.26 0.18 0.23
+GISTEMP straight line residual sd 0.105 autocorrelation lags 1 to 8: 0.29 -0.06 -0.03 0.07 -0.16 -0.16 0.21 0.25
+GISTEMP hinge (break 2010) residual sd 0.095 autocorrelation lags 1 to 8: 0.15 -0.22 -0.13 -0.00 -0.31 -0.29 0.18 0.23
+comparisons: 4

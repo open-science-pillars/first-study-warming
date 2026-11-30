@@ -1,0 +1,50 @@
+[exploring: output of LOOK-005]
+== GCAG annual, hinge at 2012 and 2010, leaving things out (slope change C/decade, ols se, t)
+  leave out none                     break 2010: change 0.121 se 0.045 t 2.66 n 56
+  leave out none                     break 2012: change 0.145 se 0.052 t 2.81 n 56
+  leave out last year                break 2010: change 0.122 se 0.049 t 2.47 n 55
+  leave out last year                break 2012: change 0.150 se 0.057 t 2.64 n 55
+  leave out last 2 years             break 2010: change 0.088 se 0.052 t 1.68 n 54
+  leave out last 2 years             break 2012: change 0.110 se 0.062 t 1.78 n 54
+  leave out last 3 years             break 2010: change 0.048 se 0.056 t 0.85 n 53
+  leave out last 3 years             break 2012: change 0.059 se 0.068 t 0.87 n 53
+  leave out 2015 and 2016            break 2010: change 0.120 se 0.045 t 2.67 n 54
+  leave out 2015 and 2016            break 2012: change 0.149 se 0.051 t 2.93 n 54
+  leave out 2023 and 2024            break 2010: change 0.068 se 0.049 t 1.38 n 54
+  leave out 2023 and 2024            break 2012: change 0.082 se 0.057 t 1.44 n 54
+  leave out 2015, 2016, 2023, 2024   break 2010: change 0.061 se 0.048 t 1.27 n 52
+  leave out 2015, 2016, 2023, 2024   break 2012: change 0.082 se 0.056 t 1.46 n 52
+  Theil-Sen slopes C/decade, annual:
+   1970-2010: 0.187 (95% range 0.161 to 0.216) n 41
+   2011-2025: 0.390 (95% range 0.235 to 0.491) n 15
+   2015-2025: 0.264 (95% range -0.084 to 0.563) n 11
+  monthly values 1970 to end of the last complete year, n 672
+   break 2010: change 0.116 C/decade, newey west se (24 lags) 0.048, slope before 0.181, monthly residual lag-1 autocorr 0.68
+   break 2015: change 0.171 C/decade, newey west se (24 lags) 0.072, slope before 0.187, monthly residual lag-1 autocorr 0.68
+   monthly Theil-Sen 1970-2010: 0.188 (95% range 0.178 to 0.198) n 492
+   monthly Theil-Sen 2011-2025: 0.351 (95% range 0.300 to 0.403) n 180
+== GISTEMP annual, hinge at 2012 and 2010, leaving things out (slope change C/decade, ols se, t)
+  leave out none                     break 2010: change 0.157 se 0.044 t 3.57 n 56
+  leave out none                     break 2012: change 0.186 se 0.050 t 3.73 n 56
+  leave out last year                break 2010: change 0.151 se 0.048 t 3.17 n 55
+  leave out last year                break 2012: change 0.183 se 0.055 t 3.33 n 55
+  leave out last 2 years             break 2010: change 0.113 se 0.050 t 2.25 n 54
+  leave out last 2 years             break 2012: change 0.138 se 0.059 t 2.32 n 54
+  leave out last 3 years             break 2010: change 0.081 se 0.054 t 1.49 n 53
+  leave out last 3 years             break 2012: change 0.097 se 0.066 t 1.48 n 53
+  leave out 2015 and 2016            break 2010: change 0.157 se 0.044 t 3.60 n 54
+  leave out 2015 and 2016            break 2012: change 0.191 se 0.049 t 3.90 n 54
+  leave out 2023 and 2024            break 2010: change 0.109 se 0.048 t 2.28 n 54
+  leave out 2023 and 2024            break 2012: change 0.131 se 0.056 t 2.34 n 54
+  leave out 2015, 2016, 2023, 2024   break 2010: change 0.103 se 0.047 t 2.20 n 52
+  leave out 2015, 2016, 2023, 2024   break 2012: change 0.130 se 0.054 t 2.41 n 52
+  Theil-Sen slopes C/decade, annual:
+   1970-2010: 0.178 (95% range 0.152 to 0.206) n 41
+   2011-2025: 0.425 (95% range 0.254 to 0.508) n 15
+   2015-2025: 0.308 (95% range -0.045 to 0.542) n 11
+  monthly values 1970 to end of the last complete year, n 672
+   break 2010: change 0.152 C/decade, newey west se (24 lags) 0.050, slope before 0.171, monthly residual lag-1 autocorr 0.64
+   break 2015: change 0.221 C/decade, newey west se (24 lags) 0.073, slope before 0.179, monthly residual lag-1 autocorr 0.64
+   monthly Theil-Sen 1970-2010: 0.180 (95% range 0.169 to 0.190) n 492
+   monthly Theil-Sen 2011-2025: 0.379 (95% range 0.330 to 0.433) n 180
+comparisons: 42

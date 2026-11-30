@@ -1,0 +1,142 @@
+{
+ "way": "exploring",
+ "id": "LOOK-008",
+ "why": "persistence aware error models alone for the change of slope: first order autoregressive generalised least squares at several rho with a t quantile on effective points, a moving block bootstrap, and ARMA one one noise on monthly values",
+ "argv": [
+  "uv",
+  "run",
+  "looks/persistence.py",
+  "/home/claude/runs/warming/data/monthly.csv"
+ ],
+ "launcher": "uv run",
+ "script": {
+  "word": "looks/persistence.py",
+  "sha256": "cd792c7b31cc961d6aca9dbd359eb3111d3bf253f9d5138bf0fa889f1b0fd211"
+ },
+ "inputs": [
+  {
+   "word": "/home/claude/runs/warming/data/monthly.csv",
+   "sha256": "9e48febb3d24df096b59dd00a508aae876080b4e77b0b03861ef21b202a1acf2",
+   "bytes": 81105
+  },
+  {
+   "word": "/home/claude/runs/warming/explorations/EXPLORATION-1/looks/common.py",
+   "sha256": "e06a11222aca1ad1aede071f5918a5e074137308d8d6425917bf8bc015548c1e",
+   "bytes": 1338
+  }
+ ],
+ "exit_code": 0,
+ "output": {
+  "file": "receipts/LOOK-008.out.txt",
+  "sha256": "1a596d9ccb6e367f4b27305de7c1ac2ab596b64b4a1044a647ae0e63a2576c00"
+ },
+ "standard_error": null,
+ "figures": [],
+ "comparisons_declared": 22,
+ "wrote": {},
+ "ran_in": {
+  "folder": "a scratch folder that held the files below and nothing else",
+  "confined": "kernel",
+  "placed": [
+   {
+    "word": "looks/persistence.py",
+    "from": "looks/persistence.py",
+    "at": "looks/persistence.py",
+    "sha256": "cd792c7b31cc961d6aca9dbd359eb3111d3bf253f9d5138bf0fa889f1b0fd211",
+    "bytes": 2462,
+    "role": "script"
+   },
+   {
+    "word": "/home/claude/runs/warming/data/monthly.csv",
+    "from": "../../data/monthly.csv",
+    "at": "outside/01-monthly.csv",
+    "sha256": "9e48febb3d24df096b59dd00a508aae876080b4e77b0b03861ef21b202a1acf2",
+    "bytes": 81105,
+    "role": "named"
+   },
+   {
+    "word": "/home/claude/runs/warming/explorations/EXPLORATION-1/looks/common.py",
+    "from": "looks/common.py",
+    "at": "looks/common.py",
+    "sha256": "e06a11222aca1ad1aede071f5918a5e074137308d8d6425917bf8bc015548c1e",
+    "bytes": 1338,
+    "role": "also-reads"
+   }
+  ],
+  "argv_as_run": [
+   "uv",
+   "run",
+   "looks/persistence.py",
+   "outside/01-monthly.csv"
+  ],
+  "not_kept": [],
+  "processes_ended": 0,
+  "fence": {
+   "applied": true,
+   "tried_and_kept_out": [
+    "read /tmp/sf-look-tvzlnorx/kept-out.txt",
+    "read /home/claude/runs/warming/explorations/EXPLORATION-1",
+    "read /home/claude/runs/warming/explorations/EXPLORATION-1/exploration-log.jsonl",
+    "read /home/claude/runs/sf/tools/explore.py",
+    "write /tmp/sf-look-tvzlnorx",
+    "write /root/.cache/uv/environments-v2/explore-f8a0e6d94932c320",
+    "write /home/claude/runs/sf/tools",
+    "write /home/claude/runs/warming/explorations/EXPLORATION-1"
+   ],
+   "why_not": null,
+   "could_read": [
+    "/usr",
+    "/bin",
+    "/sbin",
+    "/lib",
+    "/lib64",
+    "/etc",
+    "/nix",
+    "/sys/devices/system/cpu",
+    "/proc/cpuinfo",
+    "/proc/meminfo",
+    "/proc/stat",
+    "/proc/filesystems",
+    "/proc/sys/kernel",
+    "/proc/sys/vm",
+    "/dev/null",
+    "/dev/zero",
+    "/dev/random",
+    "/dev/urandom",
+    "/dev/tty",
+    "/tmp/sf-look-tvzlnorx/private/env",
+    "/usr/local",
+    "/tmp/sf-look-tvzlnorx/private",
+    "/home/claude/runs/sf/tools/fence.py"
+   ],
+   "could_write": [
+    "/tmp/sf-look-tvzlnorx/work",
+    "/tmp/sf-look-tvzlnorx/tmp",
+    "/tmp/sf-look-tvzlnorx/cache",
+    "/tmp/sf-look-tvzlnorx/home",
+    "/dev/null",
+    "/dev/zero",
+    "/dev/tty",
+    "/dev/shm"
+   ],
+   "landlock": 7,
+   "left_in_shared_memory": []
+  },
+  "interpreter": "a throwaway environment made before the script started (uv venv, then its inline dependencies from wheels only); the script can read it and cannot write it",
+  "environment": [
+   "HOME",
+   "LANG",
+   "LC_CTYPE",
+   "PATH",
+   "PYTHONDONTWRITEBYTECODE",
+   "PYTHONNOUSERSITE",
+   "PYTHONPYCACHEPREFIX",
+   "SF_INSIDE_A_LOOK",
+   "TMPDIR",
+   "TZ"
+  ],
+  "launcher_settings": {}
+ },
+ "at": "2026-11-27T05:41:21Z",
+ "by": "agent:analysis"
+}
