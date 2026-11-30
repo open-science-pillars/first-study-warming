@@ -1,6 +1,7 @@
 # Who must approve. The agent authors requests (agent-requests.yml opens them as the App), a person approves and merges.
 studies/*/lock-request/          @PaulMRamirez
 studies/*/signature-request/     @PaulMRamirez
+explorations/*/so-what-request/  @PaulMRamirez
 knowledge-queue/                 @PaulMRamirez
 /tools/                          @PaulMRamirez
 /factory/                        @PaulMRamirez

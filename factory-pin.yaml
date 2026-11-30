@@ -4,9 +4,9 @@
 # the next update can be checked; carried_on_old_version: studies a person chose to keep on the definition they
 # were locked to, each opened from a checkout of the commit before the update.
 source: https://github.com/open-science-pillars/science-factory
-version: 0.38.0
-commit: 750d322705562c97dfa9bcb51bf58ad467995c35
-definition_sha256: 8ba7c5a1a7e8b1118e661dec0915bc609dfd222106b11269fb07f0c56e0dd089
-tools_sha256: c0b2aac84fdda89ef5e200dc6b5dbb051535dc289bee2a582d35a67c62ebb927
-pinned_at: '2026-11-30T01:18:58Z'
+version: 0.39.0
+commit: 6ee3c7e504fbf26b3bb151d364bc0c863b591f7e
+definition_sha256: 82370f176acc82ced76e3dc5da2859eb07a4000d56388e8b2fd37ecaf7afcbb5
+tools_sha256: 3efa2fea709117b84ecf6594b37086c50bd6ce5419a9ebde9ee8bb087d1fd99a
+pinned_at: '2026-11-30T03:24:37Z'
 carried_on_old_version: []
