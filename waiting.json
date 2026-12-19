@@ -1,7 +1,7 @@
 {
  "schema": "science-factory/member-status/v1",
  "kind": "waiting",
- "made_at": "2026-12-18T12:54:02Z",
+ "made_at": "2026-12-19T12:20:37Z",
  "repository": "open-science-pillars/first-study-warming",
  "from_commit": "d8f73f87856b41aacb81cd20a7abef968d90ccc2",
  "factory": {
@@ -10,7 +10,7 @@
  },
  "body": {
   "schema": "science-factory/waiting/v1",
-  "asked_at": "2026-12-18T12:54:02Z",
+  "asked_at": "2026-12-19T12:20:36Z",
   "standings": {
    "asked_now": true,
    "words": "asked of GitHub now, with the token in the environment"
